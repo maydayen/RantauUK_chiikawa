@@ -24,7 +24,7 @@ defineEmits(["read"]);
           <circle r="4" fill="#96271a" />
           <circle cx="11" cy="-11" r="3" fill="#ffdb8a" /></svg></span
     ></span>
-    <span>{{ opened ? "View postcards" : "Open envelope" }} ↓</span>
+    <span>Explore Rantau UK <span aria-hidden="true">↓</span></span>
   </button>
 </template>
 <style scoped>
@@ -40,7 +40,18 @@ defineEmits(["read"]);
   margin: 18px 0 0;
   padding: 5px 10px;
   color: #18473f;
-  font: bold 15px Georgia;
+  font: bold 15px/1.4 Arial, sans-serif;
+}
+@media (max-width: 510px) {
+  .letter {
+    gap: 10px;
+    padding-inline: 0;
+    font-size: 14px;
+  }
+  .letter .mail {
+    width: 60px;
+    height: 40px;
+  }
 }
 .letter:focus-visible {
   outline: 3px solid var(--ink);

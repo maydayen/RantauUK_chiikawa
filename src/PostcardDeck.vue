@@ -175,6 +175,7 @@ function turn(step) {
 <style scoped>
 .deck {
   color: #183b38;
+  font: 18px/1.6 Arial, sans-serif;
   min-width: 0;
 }
 .deck:focus-visible {
@@ -297,17 +298,17 @@ h2 {
   text-wrap: balance;
 }
 p {
-  font: clamp(17px, 1.4vw, 21px)/1.65 Georgia;
+  font: inherit;
   margin: 0;
   text-wrap: pretty;
   background: repeating-linear-gradient(
-    transparent 0 calc(1.65em - 1px),
-    #8f64452b calc(1.65em - 1px) 1.65em
+    transparent 0 calc(1.6em - 1px),
+    #8f64452b calc(1.6em - 1px) 1.6em
   );
 }
 strong {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   margin-top: 14px;
 }
 dl div,
@@ -320,6 +321,7 @@ li {
   border-bottom: 1px solid #92694a44;
 }
 dd {
+  margin: 0;
   font: 25px Georgia;
   color: #a33222;
 }
@@ -342,17 +344,23 @@ dd {
   background: #123f39;
   border-radius: 50%;
   color: white;
+  border: 0;
+  cursor: pointer;
   font-size: 24px;
 }
 .pager button:is(:hover, :focus-visible) {
   background: #a33222;
 }
 output {
-  font: bold 17px Georgia;
+  font: bold 16px/1.4 Arial, sans-serif;
   letter-spacing: 1px;
 }
 output span {
   color: #736044;
+}
+ul, dl {
+  margin: 0;
+  padding: 0;
 }
 @media (min-width: 761px) {
   .deck, .papers {
@@ -374,13 +382,6 @@ output span {
     margin: 0 0 14px;
     font-size: clamp(29px, 2.7vw, 39px);
   }
-  p {
-    font-size: clamp(17px, 1.25vw, 19px);
-  }
-  ul, dl {
-    margin: 0;
-    padding: 0;
-  }
   li, dl div {
     padding-block: 5px;
   }
@@ -392,10 +393,13 @@ output span {
   .deck, .papers {
     scroll-margin-top: 36px;
   }
+  .deck {
+    font-size: 16px;
+  }
   .postcard {
     display: block;
     position: relative;
-    padding: 20px 6%;
+    padding: 18px 5%;
   }
   .art {
     width: 46%;
@@ -426,17 +430,23 @@ output span {
     transform: rotate(-12deg);
   }
   h2 {
-    font-size: clamp(25px, 6vw, 34px);
-    margin-bottom: 12px;
+    font-size: clamp(26px, 6vw, 30px);
+    margin: 0 0 12px;
   }
-  p {
-    font-size: 16px;
-  }
+
   dd {
     font-size: 20px;
   }
-  dl div {
-    font-size: 14px;
+  dl div, li {
+    padding-block: 5px;
+  }
+  .pager .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .pager {
     margin-top: 24px;

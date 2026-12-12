@@ -434,10 +434,15 @@ p {
     font-size: 16px;
   }
   .links {
+    flex-direction: column;
+    align-items: center;
     gap: 4px;
   }
   .links .btn {
-    padding: 11px 14px;
+    box-sizing: border-box;
+    justify-content: center;
+    width: 100%;
+    padding: 11px 8px;
   }
   .links a {
     font-size: 13px;
