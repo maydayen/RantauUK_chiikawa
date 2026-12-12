@@ -96,6 +96,8 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   visibility: hidden;
 }
 .desk {
+  /* Keep the sticky batik inside the postcard section without trapping scroll. */
+  overflow: clip;
   position: relative;
   isolation: isolate;
 
