@@ -550,6 +550,11 @@ function popCracker(e) {
 .folder-row {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
+.folder-tabs {
+  /* Leave the same shoulder above both rounded pocket corners. */
+  padding-inline: clamp(10px, 2%, 16px);
+  align-items: stretch;
+}
 .folder-tab {
   flex: 1;
   justify-content: center;
@@ -565,6 +570,7 @@ function popCracker(e) {
   background: #a33222;
 }
 .folder-pocket {
+  border-radius: 10px;
   padding: 10px;
 }
 .postcard {
@@ -703,7 +709,6 @@ function popCracker(e) {
   .folder-tabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding: 0 2%;
     gap: clamp(3px, 1vw, 8px);
   }
   .folder-tab, .folder-tab.open {
