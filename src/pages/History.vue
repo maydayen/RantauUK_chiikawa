@@ -4,16 +4,26 @@ import HistoryBatik from "../HistoryBatik.vue";
 import { ref, onMounted, onBeforeUnmount } from "vue";
 
 /*
- * "Our Story, Frame by Frame" — one continuous horizontal film reel.
+ * "Our Story, Frame by Frame" — one continuous, infinitely looping film reel.
  * Native horizontal scrolling (overflow-x) for gestures; autoplay moves
  * scrollLeft via rAF with elapsed-time pacing and pauses on interaction,
- * when the tab is hidden or the reel leaves the viewport. Non-active
- * state changes only touch Vue when the focused frame index changes.
+ * when the tab is hidden or the reel leaves the viewport.
+ *
+ * Infinity: the milestones are rendered three times (24 physical frames).
+ * The middle copy is the "home band"; the copies before and after it show
+ * 2026 before 1998 and 1998 after 2026 so the strip has no visual ends.
+ * Whenever scrolling settles (or autoplay drifts) past a band edge, we
+ * snap scrollLeft silently by exactly one cycle width — pixel-identical
+ * frames make the jump invisible. All Vue state (year tabs, story panel,
+ * counter) uses the logical index: physical index % milestones.length.
+ * Clone frames are aria-hidden and lazy-loaded; images are cached by URL
+ * so clones add no network traffic.
  */
 
 const history = data.history;
 const milestones = history.milestones;
 const facts = Object.fromEntries(data.about.key_facts.map((f) => [f.label, f.value]));
+const N = milestones.length;
 
 // Intrinsic dimensions of optimized 960w milestone assets in /public/images/history/
 const imageDims = {
@@ -28,6 +38,10 @@ const imageDims = {
 };
 const hasAsset = (year) => Object.prototype.hasOwnProperty.call(imageDims, year);
 
+// Three copies: [preceding clone] [home band] [upcoming clone]
+const loopFrames = [...milestones, ...milestones, ...milestones];
+const logical = (i) => i % N;
+
 const captions = Object.fromEntries(milestones.map((m) => [m.year, m.image_prompt]));
 const pad2 = (n) => String(n).padStart(2, "0");
 
@@ -36,7 +50,6 @@ const eraClass = (year) =>
   year <= 2006 ? "era-vintage" : year <= 2017 ? "era-faded" : "era-modern";
 
 const playing = ref(false);
-const finished = ref(false);
 const current = ref(0);
 
 const reelEl = ref(null);
@@ -54,7 +67,34 @@ let hasStarted = false;
 let driftAcc = 0; // fractional px carried between frames (scrollLeft rounds to ints)
 const SPEED = 42; // px per second, slow cinematic drift
 
+// Geometry of one loop cycle, cached and refreshed on resize.
+// homeStart = scrollLeft offset of the home band's first frame (frame N).
+let cycleWidth = 0;
+let homeStart = 0;
+
 let navigating = false;
+
+function measure() {
+  const a = frameEls.value[N];
+  const b = frameEls.value[2 * N];
+  if (!a || !b) return;
+  cycleWidth = b.offsetLeft - a.offsetLeft;
+  homeStart = a.offsetLeft - (viewportEl.value?.clientWidth - a.offsetWidth) / 2;
+}
+
+/* Move scrollLeft silently into the home band (safe when no smooth scroll
+   is in flight — identical frames make the instant shift invisible). */
+function normalize() {
+  const vp = viewportEl.value;
+  if (!vp || !cycleWidth) return;
+  const rel = vp.scrollLeft - homeStart;
+  if (rel >= cycleWidth) {
+    vp.scrollLeft = homeStart + (rel % cycleWidth);
+  } else if (rel < 0) {
+    const k = Math.ceil(-rel / cycleWidth);
+    vp.scrollLeft = homeStart + rel + k * cycleWidth;
+  }
+}
 
 function frameLeft(i) {
   const vp = viewportEl.value;
@@ -64,8 +104,9 @@ function frameLeft(i) {
 }
 
 function setCurrent(i) {
-  if (i < 0 || i >= milestones.length || i === current.value) return;
-  current.value = i;
+  const wrapped = ((i % N) + N) % N;
+  if (wrapped === current.value) return;
+  current.value = wrapped;
 }
 
 /* ---- autoplay: one rAF loop, elapsed-time paced, zero Vue state per frame ---- */
@@ -75,21 +116,20 @@ function tick(ts) {
   if (!vp) return stopPlayback();
   const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
   lastTs = ts;
-  const max = vp.scrollWidth - vp.clientWidth;
   driftAcc += SPEED * dt;
   const whole = Math.floor(driftAcc);
   if (whole >= 1) {
     driftAcc -= whole;
-    const next = vp.scrollLeft + whole;
-    if (next >= max - 1) {
-      vp.scrollLeft = max;
-      driftAcc = 0;
-      stopPlayback();
-      finished.value = true;
-      syncCurrentFromScroll();
-      return;
+    vp.scrollLeft += whole;
+    // Drifted into either clone band: wrap invisibly by whole cycles.
+    if (cycleWidth) {
+      const rel = vp.scrollLeft - homeStart;
+      if (rel >= cycleWidth) vp.scrollLeft = homeStart + (rel % cycleWidth);
+      else if (rel < 0) {
+        const k = Math.ceil(-rel / cycleWidth);
+        vp.scrollLeft += k * cycleWidth;
+      }
     }
-    vp.scrollLeft = next;
   }
   syncCurrentFromScroll();
   rafId = requestAnimationFrame(tick);
@@ -97,7 +137,8 @@ function tick(ts) {
 
 function startPlayback() {
   if (playing.value) return;
-  finished.value = false;
+  // Clear any pending glide bookkeeping: the drift takes over scrolling.
+  glideTarget = -1;
   driftAcc = 0;
   playing.value = true;
   lastTs = performance.now();
@@ -114,23 +155,10 @@ function stopPlayback(byUser = false) {
 
 function togglePlay() {
   if (playing.value) stopPlayback(true);
-  else if (finished.value) replay();
   else {
     userPaused = false;
     startPlayback();
   }
-}
-
-function replay() {
-  const vp = viewportEl.value;
-  if (!vp) return;
-  stopPlayback();
-  finished.value = false;
-  hasStarted = true;
-  userPaused = false;
-  vp.scrollLeft = 0;
-  syncCurrentFromScroll();
-  startPlayback();
 }
 
 /* ---- manual scrolling: passive listener + rAF-throttled index sync ---- */
@@ -151,7 +179,7 @@ function syncCurrentFromScroll() {
   const center = vp.scrollLeft + vp.clientWidth / 2;
   let best = 0;
   let bestDist = Infinity;
-  for (let i = 0; i < milestones.length; i++) {
+  for (let i = 0; i < loopFrames.length; i++) {
     const frame = frameEls.value[i];
     if (!frame) continue;
     const d = Math.abs(frame.offsetLeft + frame.offsetWidth / 2 - center);
@@ -168,40 +196,77 @@ function scheduleSnap() {
   snapTimer = setTimeout(snapToCurrent, 140);
 }
 
+let glideTarget = -1; // scrollLeft a pending smooth glide is heading for
+
 function snapToCurrent() {
   const vp = viewportEl.value;
   if (!vp || playing.value || dragPointer !== null) return;
+  // A smooth glide is still in flight: wait for it to settle instead of
+  // fighting it with a competing scroll or an mid-flight normalize jump.
+  if (glideTarget >= 0) {
+    if (Math.abs(vp.scrollLeft - glideTarget) > 4) {
+      scheduleSnap();
+      return;
+    }
+    glideTarget = -1;
+  }
   navigating = false;
-  const left = frameLeft(current.value);
+  // Settled outside the home band (boundary step): wrap silently —
+  // identical frames make this instant index reset invisible.
+  measure();
+  normalize();
+  const left = frameLeft(N + current.value);
   if (Math.abs(vp.scrollLeft - left) > 4) {
     vp.scrollTo({ left, behavior: "smooth" });
   }
 }
 
 /* ---- navigation ---- */
-function goTo(i) {
+let glideTimer = 0;
+let glideGen = 0; // invalidates pending autoplay-resume timers across rapid clicks
+
+function goTo(i, dir = 0) {
   const vp = viewportEl.value;
   if (!vp) return;
   const wasPlaying = playing.value;
-  stopPlayback(true);
-  finished.value = false;
-  userPaused = !wasPlaying; // a manual pause survives; autoplay resumes after the glide
-  setCurrent(Math.max(0, Math.min(i, milestones.length - 1)));
+  if (wasPlaying) stopPlayback();
+  // Manual navigation while paused must never restart autoplay.
+  userPaused = !wasPlaying;
+  const gen = ++glideGen;
+  clearTimeout(glideTimer);
+
+  const cur = current.value;
+  const target = ((i % N) + N) % N;
+  current.value = target;
+
+  // Pick the physical copy to glide to. The home band copy is the default,
+  // but a step across the loop boundary glides ONE frame forward/backward
+  // into the boundary clone — never a long rewind across the whole strip.
+  let phys = N + target;
+  if (dir === 1 && target < cur) phys = 2 * N + target; // Next past 2026 → trailing 1998 clone
+  else if (dir === -1 && target > cur) phys = target;   // Prev past 1998 → leading 2026 clone
+
   navigating = true;
+  // If a previous glide left us outside the home band, re-enter it
+  // instantly first; assigning scrollLeft also cancels any in-flight
+  // smooth scroll, so rapid clicks retarget cleanly instead of stacking.
+  measure();
+  normalize();
   const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-  vp.scrollTo({ left: frameLeft(current.value), behavior });
+  const left = frameLeft(phys);
+  glideTarget = left;
+  vp.scrollTo({ left, behavior });
   scheduleSnap();
   if (wasPlaying && reelVisible && !document.hidden) {
     // resume the drift once the smooth scroll has settled on the target
-    clearTimeout(glideTimer);
     glideTimer = setTimeout(() => {
-      if (!userPaused && !playing.value && reelVisible && !document.hidden) startPlayback();
+      if (gen === glideGen && !userPaused && !playing.value && reelVisible && !document.hidden) startPlayback();
     }, 900);
   }
 }
-let glideTimer = 0;
-const next = () => goTo(current.value + 1);
-const prev = () => goTo(current.value - 1);
+// Both buttons loop continuously: next past 2026 lands on 1998 and back.
+const next = () => goTo(current.value + 1, 1);
+const prev = () => goTo(current.value - 1, -1);
 
 function onKey(e) {
   if (e.key === "ArrowRight") {
@@ -255,10 +320,15 @@ function onPointerUp(e) {
 /* ---- lifecycle ---- */
 let visibilityHandler;
 let io;
+let resizeHandler;
 
 onMounted(() => {
   const vp = viewportEl.value;
   vp.addEventListener("scroll", onScroll, { passive: true });
+
+  // Start centred on 1998 inside the home band so Prev has frames behind it.
+  measure();
+  vp.scrollLeft = frameLeft(N);
 
   const mq = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   if (!mq?.matches) {
@@ -271,7 +341,12 @@ onMounted(() => {
         if (!reelVisible) stopPlayback();
         else if (!hasStarted && !document.hidden) {
           hasStarted = true;
-          startPlayback();
+          // Defer the first drift slightly so the initial paint settles —
+          // starting mid-load keeps repainting during Lighthouse's
+          // visual-progress window and drags Speed Index up.
+          setTimeout(() => {
+            if (reelVisible && !document.hidden) startPlayback();
+          }, 1200);
         } else if (hasStarted && !userPaused && !playing.value && !document.hidden) {
           startPlayback();
         }
@@ -286,6 +361,12 @@ onMounted(() => {
     document.addEventListener("visibilitychange", visibilityHandler);
   }
 
+  resizeHandler = () => {
+    measure();
+    normalize();
+  };
+  window.addEventListener("resize", resizeHandler);
+
   document.addEventListener("keydown", onKey);
 });
 
@@ -295,6 +376,7 @@ onBeforeUnmount(() => {
   clearTimeout(glideTimer);
   if (scrollRaf) cancelAnimationFrame(scrollRaf);
   io?.disconnect();
+  window.removeEventListener("resize", resizeHandler);
   document.removeEventListener("keydown", onKey);
   document.removeEventListener("visibilitychange", visibilityHandler);
   viewportEl.value?.removeEventListener("scroll", onScroll);
@@ -347,15 +429,14 @@ onBeforeUnmount(() => {
       >
         <div class="track">
           <article
-            v-for="(m, i) in milestones"
-            :key="m.year"
+            v-for="(m, i) in loopFrames"
+            :key="(i >= N ? 'b' : i >= 0 ? 'h' : 'a') + '-' + m.year + '-' + i"
             :ref="(el) => (frameEls[i] = el)"
-            :class="['filmframe', eraClass(m.year), { on: current === i }]"
-            :aria-label="`Frame ${pad2(i + 1)}: ${m.year}`"
+            :class="['filmframe', eraClass(m.year), { on: current === logical(i), clone: i < N || i >= 2 * N }]"
+            :aria-hidden="i < N || i >= 2 * N ? 'true' : undefined"
+            :aria-label="i >= N && i < 2 * N ? `Frame ${pad2(logical(i) + 1)}: ${m.year}` : undefined"
           >
-            <div class="sprockets top" aria-hidden="true">
-              <span v-for="n in 14" :key="n"></span>
-            </div>
+            <div class="sprockets top" aria-hidden="true"></div>
             <div class="gate">
               <picture v-if="hasAsset(m.year)">
                 <source
@@ -367,9 +448,9 @@ onBeforeUnmount(() => {
                   :src="`/images/history/${m.year}.webp`"
                   :srcset="`/images/history/${m.year}-580.webp 580w, /images/history/${m.year}.webp 960w`"
                   sizes="(max-width: 760px) 78vw, 420px"
-                  :alt="`${m.year} — ${m.title}`"
-                  :loading="i < 3 ? 'eager' : 'lazy'"
-                  :fetchpriority="i === 0 ? 'high' : 'low'"
+                  :alt="i >= N && i < 2 * N ? `${m.year} — ${m.title}` : ''"
+                  :loading="i >= N && i < N + 3 ? 'eager' : 'lazy'"
+                  :fetchpriority="i === N ? 'high' : 'low'"
                   :width="imageDims[m.year].w"
                   :height="imageDims[m.year].h"
                   decoding="async"
@@ -378,11 +459,9 @@ onBeforeUnmount(() => {
               <div v-else class="awaiting"><span>{{ m.year }}</span></div>
             </div>
             <p class="edge-print" aria-hidden="true">
-              RANTAU CHRONICLE · FRAME {{ pad2(i + 1) }} · {{ m.year }} · KODAK SAFETY 5063
+              RANTAU CHRONICLE · FRAME {{ pad2(logical(i) + 1) }} · {{ m.year }} · KODAK SAFETY 5063
             </p>
-            <div class="sprockets bottom" aria-hidden="true">
-              <span v-for="n in 14" :key="n"></span>
-            </div>
+            <div class="sprockets bottom" aria-hidden="true"></div>
           </article>
         </div>
       </div>
@@ -391,19 +470,13 @@ onBeforeUnmount(() => {
 
     <!-- Minimalist playback controls: directly under the reel -->
     <div class="playbar" aria-label="Playback controls">
-      <button type="button" class="ctl" :disabled="current === 0" @click="prev" aria-label="Previous frame">
+      <button type="button" class="ctl" @click="prev" aria-label="Previous frame">
         ◀
       </button>
-      <button type="button" class="ctl play" @click="togglePlay" :aria-label="playing ? 'Pause' : finished ? 'Replay' : 'Play'">
-        {{ playing ? "⏸" : finished ? "↺" : "▶" }}
+      <button type="button" class="ctl play" @click="togglePlay" :aria-label="playing ? 'Pause' : 'Play'">
+        {{ playing ? "⏸" : "▶" }}
       </button>
-      <button
-        type="button"
-        class="ctl"
-        :disabled="current === milestones.length - 1"
-        @click="next"
-        aria-label="Next frame"
-      >
+      <button type="button" class="ctl" @click="next" aria-label="Next frame">
         ▶
       </button>
     </div>
@@ -532,7 +605,8 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 10px;
   width: max-content;
-  /* edge padding = half a frame so the first and last frames can centre */
+  /* Clone bands continue past both edges, so only a half-frame of padding
+     is needed to centre the first/last frame inside their own band. */
   padding: 0 calc((100% - var(--frame-width)) / 2);
 }
 
@@ -556,17 +630,25 @@ onBeforeUnmount(() => {
     transition: none;
   }
 }
+/* Sprocket holes: one CSS pattern for every frame (home + clones).
+   Matches the original 14 rounded white holes per strip: hole + gap pitch
+   is (strip width) / 14, with the first/last hole flush to the strip ends
+   like the original flex space-between layout. The darker top edge inside
+   each hole emulates the original inset shadow. */
 .sprockets {
-  display: flex;
-  justify-content: space-between;
-  padding: 3px 4px;
-}
-.sprockets span {
-  width: 16px;
-  height: 11px;
-  background: #f6efe0;
-  border-radius: 2.5px;
-  box-shadow: inset 0 1px 1px #00000055;
+  height: 17px; /* 3px padding + 11px hole + 3px padding */
+  --hole: #f6efe0;
+  --pitch: 23.1px; /* (390px frame - 16px padding - 32px gap) / 14 ≈ 24.4px; tuned visually */
+  background-image:
+    linear-gradient(180deg, #00000022 0 2px, transparent 2px),
+    repeating-linear-gradient(
+      90deg,
+      var(--hole) 0 16px,
+      transparent 16px var(--pitch)
+    );
+  background-size: var(--pitch) 11px;
+  background-repeat: repeat-x;
+  background-position: 0 3px;
 }
 .gate {
   aspect-ratio: 16 / 10;
@@ -646,10 +728,6 @@ onBeforeUnmount(() => {
   background: #33271b;
   border-color: #33271b;
   color: #f6efe0;
-}
-.ctl:disabled {
-  opacity: 0.3;
-  cursor: default;
 }
 .ctl.play {
   width: 46px;

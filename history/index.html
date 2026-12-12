@@ -18,6 +18,23 @@
       imagesizes="(max-width: 760px) 78vw, 420px"
       fetchpriority="high"
     />
+    <!--
+      Initially-visible neighbouring frames: the Vue app only discovers
+      these images after mount, so preloading them here starts the fetches
+      alongside the JS and closes the Speed Index gap.
+    -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/images/history/2001-580.avif"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/images/history/2006-580.avif"
+    />
     <style>
       /* Prevent footer layout shift before async History component mounts */
       #app > main {
