@@ -29,6 +29,9 @@ defineEmits(["read"]);
 </template>
 <style scoped>
 .letter {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
   grid-column: 1/-1;
   justify-self: center;
   display: flex;
@@ -38,6 +41,10 @@ defineEmits(["read"]);
   padding: 5px 10px;
   color: #18473f;
   font: bold 15px Georgia;
+}
+.letter:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
 }
 .letter:hover,
 .letter:focus-visible {

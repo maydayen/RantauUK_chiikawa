@@ -304,6 +304,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
 }
 .links a {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   min-height: 44px;
 }
@@ -358,6 +359,13 @@ p {
 }
 .links a {
   font-size: 14px;
+}
+.links .link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.links a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
 }
 .links .btn {
   background: #ae3724;

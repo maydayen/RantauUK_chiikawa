@@ -84,6 +84,11 @@ nav,
   justify-content: space-between;
 }
 
+.brand,
+.dock .btn {
+  text-decoration: none;
+}
+
 .brand {
   font: bold 30px Georgia;
   letter-spacing: -1.4px;
