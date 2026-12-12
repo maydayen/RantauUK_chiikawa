@@ -20,21 +20,8 @@ const journeyRef = ref(null);
 const journeyProgress = ref(0);
 const reducedMotion = ref(false);
 const isAutoScrolling = ref(false);
-const heroShift = ref(0);
 let rafId = null;
 let scrollUnlockTimer = null;
-
-function onHeroMove(e) {
-  if (reducedMotion.value) return;
-  const rect = e.currentTarget.getBoundingClientRect();
-  if (!rect.width) return;
-  const norm = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-  heroShift.value = Math.max(-1, Math.min(1, norm));
-}
-
-function onHeroLeave() {
-  heroShift.value = 0;
-}
 
 const stageCount = v.commitments.length;
 
@@ -271,13 +258,8 @@ const valueDetails = [
 <template>
   <div class="mission-page">
     <!-- 1. HERO: VISION & MISSION (ANIMATED VECTOR LANDSCAPE) -->
-    <section
-      id="mission"
-      class="mission-hero"
-      @mousemove="onHeroMove"
-      @mouseleave="onHeroLeave"
-    >
-      <HeroLandscape :shift="heroShift" />
+    <section id="mission" class="mission-hero">
+      <HeroLandscape />
 
       <div class="wrap mission-hero-content">
         <div class="hero-copy">
@@ -645,7 +627,25 @@ const valueDetails = [
   min-height: clamp(580px, 50vw, 720px);
   display: flex;
   align-items: center;
-  background: #f3e5be;
+  background: radial-gradient(
+    circle at 55% 32%,
+    #fdf2dc 0%,
+    #f3e5be 48%,
+    #d7e0bf 78%,
+    #a6cfc2 100%
+  );
+}
+
+.mission-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/hero/hero-batik-bg.webp?v=3");
+  background-repeat: repeat;
+  background-size: 180px auto;
+  opacity: 0.045;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .mission-hero::after {
@@ -809,10 +809,10 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.webp");
+  background-image: url("/commitments-pattern.webp?v=3");
   background-repeat: repeat;
-  background-size: 460px auto;
-  opacity: 0.075;
+  background-size: 180px auto;
+  opacity: 0.045;
   pointer-events: none;
   z-index: 0;
 }
@@ -1084,10 +1084,10 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.webp");
+  background-image: url("/commitments-pattern.webp?v=3");
   background-repeat: repeat;
-  background-size: 460px auto;
-  opacity: 0.075;
+  background-size: 180px auto;
+  opacity: 0.045;
   pointer-events: none;
   z-index: 0;
 }
@@ -1290,10 +1290,10 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.webp");
+  background-image: url("/commitments-pattern.webp?v=3");
   background-repeat: repeat;
-  background-size: 460px auto;
-  opacity: 0.075;
+  background-size: 180px auto;
+  opacity: 0.045;
   pointer-events: none;
   z-index: 0;
 }
@@ -1468,10 +1468,10 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.webp");
+  background-image: url("/commitments-pattern.webp?v=3");
   background-repeat: repeat;
-  background-size: 460px auto;
-  opacity: 0.075;
+  background-size: 180px auto;
+  opacity: 0.045;
   pointer-events: none;
   z-index: 0;
 }
