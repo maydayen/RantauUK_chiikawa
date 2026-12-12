@@ -17,11 +17,6 @@ const emit = defineEmits(["show"]);
           <b>{{ item.title }} →</b>{{ item.body }}
         </button>
       </div>
-      <div class="split">
-        <blockquote v-for="t in extra.testimonials" :key="t.name">
-          “{{ t.quote }}”<cite>{{ t.name }} · {{ t.context }}</cite>
-        </blockquote>
-      </div>
     </div>
   </section>
 </template>
