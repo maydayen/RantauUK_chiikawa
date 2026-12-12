@@ -1,4 +1,5 @@
 <script setup>
+import Passport from "./Passport.vue";
 import { useRoute, useRouter } from "vue-router";
 import ThemeToggle from "./ThemeToggle.vue";
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
@@ -96,7 +97,8 @@ function show(title, person = null, selected = null) {
   <header ref="bar" class="dock" @keydown.esc="close">
     <div class="wrap row">
       <RouterLink class="brand" to="/" @click="menu = false"
-        ><img src="/mark.svg" alt="" />Rantau UK</RouterLink
+        ><img width="38" height="38" src="/mark.svg" alt="" />Rantau
+        UK</RouterLink
       >
       <nav
         ref="nav"
@@ -136,6 +138,7 @@ function show(title, person = null, selected = null) {
       </button>
     </div>
   </header>
+  <aside aria-label="Travel journal"><Passport /></aside>
   <main ref="main" tabindex="-1">
     <RouterView v-slot="{ Component }"
       ><Transition name="turn"
@@ -148,7 +151,8 @@ function show(title, person = null, selected = null) {
       <div class="split">
         <div>
           <RouterLink class="brand" to="/"
-            ><img src="/mark.svg" alt="" />Rantau UK</RouterLink
+            ><img width="38" height="38" src="/mark.svg" alt="" />Rantau
+            UK</RouterLink
           >
           <p>{{ a.based_in }}</p>
           {{ contact.address }}
