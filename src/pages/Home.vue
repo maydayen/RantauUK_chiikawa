@@ -338,7 +338,7 @@ small {
   color: #126357;
 }
 h1 {
-  font: normal clamp(40px, 5.28vw, 76px)/1.01 Georgia;
+  font: bold clamp(36px, 4.4vw, 62px)/1.09 Georgia;
   letter-spacing: -0.05em;
   margin: 20px 0;
   text-wrap: balance;
@@ -347,7 +347,7 @@ em {
   color: #ae3724;
 }
 p {
-  font-size: clamp(16px, 1.25vw, 19px);
+  font-size: 16px;
   line-height: 1.62;
   text-wrap: pretty;
 }
@@ -401,7 +401,7 @@ p {
     --ink-size: 80px;
   }
   h1 {
-    font-size: clamp(34px, 9vw, 57px);
+    font-size: clamp(29px, 8.6vw, 57px);
   }
   .links {
     margin-top: 6px;
