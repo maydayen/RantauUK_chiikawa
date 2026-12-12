@@ -1,7 +1,6 @@
 <script setup>
 import Passport from "./Passport.vue";
 import { useRoute, useRouter } from "vue-router";
-import ThemeToggle from "./ThemeToggle.vue";
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import data from "../contents.json";
 const { about: a, flagship_event: f, contact } = data;
@@ -111,7 +110,6 @@ function show(title, person = null, selected = null) {
           link.meta.title
         }}</RouterLink>
       </nav>
-      <ThemeToggle />
       <RouterLink class="btn" to="/join/" @click="menu = false"
         >Join us <span>→</span></RouterLink
       >

@@ -562,9 +562,6 @@ main {
   header .row .btn {
     margin-left: 0;
   }
-  header .theme {
-    margin-left: auto;
-  }
 }
 @media (max-width: 390px) {
   header .row {
@@ -662,9 +659,6 @@ main {
   white-space: nowrap;
   margin: 0;
 }
-.dock .row .theme {
-  margin: 0;
-}
 .dock .burger {
   display: none;
 }
@@ -680,7 +674,7 @@ main {
   pointer-events: none;
 }
 @media (max-width: 939px) {
-  .dock .row .theme {
+  .dock .row .btn {
     margin-left: auto;
   }
   .dock .burger {
