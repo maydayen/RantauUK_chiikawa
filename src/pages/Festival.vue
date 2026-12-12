@@ -206,11 +206,11 @@ function popCracker(e) {
   const sparks = Array.from({ length: rays }, (_, i) => ({
     angle: (360 / rays) * i + Math.random() * 12,
     distance:
-      size === "grand" ? 110 + Math.random() * 130 : 60 + Math.random() * 70,
-    delay: Math.random() * (size === "grand" ? 0.2 : 0.12),
+      size === "grand" ? 170 + Math.random() * 190 : 100 + Math.random() * 110,
+    delay: Math.random() * (size === "grand" ? 0.3 : 0.18),
     size:
-      (size === "grand" ? 5 : 3) +
-      Math.random() * (size === "grand" ? 6 : 4),
+      (size === "grand" ? 7 : 5) +
+      Math.random() * (size === "grand" ? 9 : 6),
   }));
   const id = crackerId++;
   crackers.value.push({
@@ -225,7 +225,7 @@ function popCracker(e) {
   // Grand bursts linger longer before cleanup.
   setTimeout(() => {
     crackers.value = crackers.value.filter((c) => c.id !== id);
-  }, size === "grand" ? 2100 : 1400);
+  }, size === "grand" ? 3000 : 2100);
 }
 </script>
 <template>
@@ -333,8 +333,20 @@ function popCracker(e) {
             <div class="artwork-footer">
               <p class="venue-meta">{{ f.venue }} · {{ f.hours }} · UK time ({{ f.dates.timezone }})</p>
               <div class="mode-toggle" role="group" aria-label="Scene toggle">
-                <button :class="{ active: !evening }" :aria-pressed="!evening" @click="setMode(false)">Day</button>
-                <button :class="{ active: evening }" :aria-pressed="evening" @click="setMode(true)">Pasar Malam</button>
+                <button :class="{ active: !evening }" :aria-pressed="!evening" @click="setMode(false)">
+                  <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.2" />
+                    <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" />
+                  </svg>
+                  Day
+                </button>
+                <button :class="{ active: evening }" :aria-pressed="evening" @click="setMode(true)">
+                  <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.2 14.5A8.3 8.3 0 0 1 9.5 3.8a8.3 8.3 0 1 0 10.7 10.7Z" />
+                    <path d="M17 4l.6 1.9L19.5 6.5l-1.9.6L17 9l-.6-1.9L14.5 6.5l1.9-.6Z" />
+                  </svg>
+                  Pasar Malam
+                </button>
               </div>
             </div>
           </figure>
@@ -345,7 +357,8 @@ function popCracker(e) {
           <b>{{ fact.value }}</b>{{ fact.label }}
         </div>
       </div>
-      <div class="folder-row"><div class="postcards" aria-label="Festival postcards in a folder">
+      <div class="folder-row">
+      <div class="postcards" aria-label="Festival postcards in a folder">
         <!-- Folder tabs ("pins") stick out of the pocket; click one to open that postcard -->
         <div class="folder-tabs" role="tablist" aria-label="Choose a postcard">
           <button
@@ -383,8 +396,6 @@ function popCracker(e) {
           </article>
         </div>
       </div>
-    </div>
-  
       <section class="wrap programme beside-folder">
         <div>
           <small><i></i>Programme · UK time</small>
@@ -404,7 +415,9 @@ function popCracker(e) {
           </div>
         </div>
       </section>
-      </div></section>
+      </div>
+    </div>
+  </section>
   <div class="wrap decor-divider" aria-hidden="true"></div>
   
   <div class="wrap tickets" id="tickets">
