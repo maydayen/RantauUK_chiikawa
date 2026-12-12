@@ -570,10 +570,6 @@ function popCracker(e) {
   }
 }
 
-:global(body:has(#festival) .notice) {
-  color: #f8f0da;
-}
-
 #festival::before {
   content: "";
   position: absolute;
