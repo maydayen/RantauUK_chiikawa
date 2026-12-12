@@ -1,0 +1,22 @@
+239 depth 1 | :style="{ left: c.x + 'px', top: c.y + 'px', '--c': c.color }"
+240 depth 1 | >
+241 depth 1 | <i
+242 depth 1 | v-for="(s, si) in c.sparks"
+243 depth 1 | :key="si"
+244 depth 1 | :style="{
+245 depth 1 | '--a': s.angle + 'deg',
+246 depth 1 | '--d': s.distance + 'px',
+247 depth 1 | '--s': s.size + 'px',
+248 depth 1 | '--delay': s.delay + 's',
+249 depth 1 | }"
+250 depth 1 | ></i>
+251 depth 1 | </span>
+252 depth 0 | </div>
+253 depth 1 | <div class="wrap">
+254 depth 1 | <small><i></i>{{ f.edition }} · {{ f.dates.display }}</small>
+255 depth 1 | <h1>{{ f.name }}</h1>
+256 depth 2 | <div class="split">
+257 depth 3 | <div>
+258 depth 3 | <h3>{{ f.tagline }}</h3>
+259 depth 3 | <p>{{ f.description }}</p>
+260 depth 4 | <div class="actions">

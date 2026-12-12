@@ -250,7 +250,7 @@ function popCracker(e) {
         ></i>
       </span>
     </div>
-    <div class="wrap">
+  <div class="wrap">
       <small><i></i>{{ f.edition }} · {{ f.dates.display }}</small>
       <h1>{{ f.name }}</h1>
       <div class="split">
@@ -345,7 +345,8 @@ function popCracker(e) {
           <b>{{ fact.value }}</b>{{ fact.label }}
         </div>
       </div>
-      <div class="folder-row"><div class="postcards" aria-label="Festival postcards in a folder">
+      <div class="folder-row">
+      <div class="postcards" aria-label="Festival postcards in a folder">
         <!-- Folder tabs ("pins") stick out of the pocket; click one to open that postcard -->
         <div class="folder-tabs" role="tablist" aria-label="Choose a postcard">
           <button
@@ -383,8 +384,6 @@ function popCracker(e) {
           </article>
         </div>
       </div>
-    </div>
-  
       <section class="wrap programme beside-folder">
         <div>
           <small><i></i>Programme · UK time</small>
@@ -404,7 +403,9 @@ function popCracker(e) {
           </div>
         </div>
       </section>
-      </div></section>
+      </div>
+    </div>
+  </section>
   <div class="wrap decor-divider" aria-hidden="true"></div>
   
   <div class="wrap tickets" id="tickets">
