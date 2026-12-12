@@ -546,7 +546,7 @@ function popCracker(e) {
 </template>
 
 <style scoped>
-/* Both sides share a grid cell so the longer face sets the height before flipping. */
+/* Both faces share a grid cell. */
 .folder-row {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
@@ -650,7 +650,7 @@ function popCracker(e) {
     padding: 0;
   }
 }
-@media (max-width: 640px), (min-width: 961px) and (max-width: 1140px) {
+@media (min-width: 961px) and (max-width: 1140px) {
   .folder-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -694,6 +694,91 @@ function popCracker(e) {
     color: #102e47;
     font-size: 1.15rem;
     letter-spacing: 0;
+  }
+}
+@media (max-width: 960px) {
+  .folder-row .postcards {
+    max-width: 720px;
+  }
+  .folder-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0 2%;
+    gap: clamp(3px, 1vw, 8px);
+  }
+  .folder-tab, .folder-tab.open {
+    margin: 0;
+    padding: 7px 2px;
+    background: linear-gradient(#fffdf6, #dbd2bf);
+    letter-spacing: 0;
+    text-wrap: balance;
+    font-size: clamp(0.8125rem, 2vw, 0.9375rem);
+  }
+  .folder-tab.open {
+    background: #f6ebdf;
+    box-shadow: inset 0 3px #dfa12c;
+  }
+  .folder-tab.open .tab-pin {
+    background: radial-gradient(circle at 35% 30%, #ffecaf, #ffc753 60%, #966b12);
+  }
+  .folder-pocket {
+    padding: clamp(8px, 3vw, 26px);
+    border-radius: 8px;
+  }
+  .postcard {
+    padding: clamp(9px, 3vw, 26px);
+    background: white;
+    border: 1px solid #102e4726;
+    border-radius: clamp(12px, 3vw, 22px);
+  }
+  .postcard-face {
+    box-shadow: 0 5px 16px #37291938;
+  }
+  .postcard-front {
+    min-height: 0;
+    align-self: start;
+    border: clamp(4px, 1vw, 8px) solid #f7efdc;
+    aspect-ratio: 16 / 9;
+  }
+  .postcard-front img {
+    object-fit: contain;
+    background: #f7efdc;
+  }
+  .postcard-tag, .front-hint {
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    background: #091a30e6;
+    font-size: clamp(0.75rem, 1.9vw, 0.875rem);
+    letter-spacing: 0;
+  }
+  .postcard-tag {
+    bottom: 8px;
+    left: 8px;
+  }
+  .front-hint {
+    top: 8px;
+    right: 8px;
+  }
+  /* The photograph keeps its landscape ratio. Only the open back needs
+     to contribute its full text height to the grid. */
+  .postcard:not(.flipped) .postcard-back {
+    position: absolute;
+    overflow: hidden;
+  }
+  .postcard-back {
+    padding: clamp(12px, 4vw, 24px);
+  }
+}
+@media (max-width: 600px) {
+  .folder-tab, .folder-tab.open {
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 9px 6px;
+    overflow-wrap: anywhere;
+  }
+  .tab-pin {
+    width: 7px;
+    height: 7px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
