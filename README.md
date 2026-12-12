@@ -20,8 +20,8 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Edit the pilot site in
-`src/App.vue` and the shared theme in `src/style.css`.
+Open the local URL printed by Vite. Edit individual pages in
+`src/pages/`, shared navigation and dialogs in `src/App.vue`, and the theme in `src/style.css`.
 
 ## Check the production build
 
