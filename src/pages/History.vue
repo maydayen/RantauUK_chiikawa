@@ -54,7 +54,7 @@ const current = ref(0);
 
 const reelEl = ref(null);
 const viewportEl = ref(null);
-const frameEls = ref([]);
+const track = ref(null);
 
 let rafId = 0;
 let lastTs = 0;
@@ -75,11 +75,12 @@ let homeStart = 0;
 let navigating = false;
 
 function measure() {
-  const a = frameEls.value[N];
-  const b = frameEls.value[2 * N];
+  const a = track.value?.children[N];
+  const b = track.value?.children[2 * N];
   if (!a || !b) return;
   cycleWidth = b.offsetLeft - a.offsetLeft;
-  homeStart = a.offsetLeft - (viewportEl.value?.clientWidth - a.offsetWidth) / 2;
+  // Match integer scroll offsets so rounding cannot wrap the first frame twice.
+  homeStart = Math.round(a.offsetLeft - (viewportEl.value.clientWidth - a.offsetWidth) / 2);
 }
 
 /* Move scrollLeft silently into the home band (safe when no smooth scroll
@@ -97,10 +98,8 @@ function normalize() {
 }
 
 function frameLeft(i) {
-  const vp = viewportEl.value;
-  const frame = frameEls.value[i];
-  if (!vp || !frame) return 0;
-  return frame.offsetLeft - (vp.clientWidth - frame.offsetWidth) / 2;
+  // Equal-width frames and gaps repeat across all three bands.
+  return homeStart + (i - N) * (cycleWidth / N);
 }
 
 function setCurrent(i) {
@@ -120,18 +119,13 @@ function tick(ts) {
   const whole = Math.floor(driftAcc);
   if (whole >= 1) {
     driftAcc -= whole;
-    vp.scrollLeft += whole;
-    // Drifted into either clone band: wrap invisibly by whole cycles.
-    if (cycleWidth) {
-      const rel = vp.scrollLeft - homeStart;
-      if (rel >= cycleWidth) vp.scrollLeft = homeStart + (rel % cycleWidth);
-      else if (rel < 0) {
-        const k = Math.ceil(-rel / cycleWidth);
-        vp.scrollLeft += k * cycleWidth;
-      }
-    }
+    const rel = vp.scrollLeft + whole - homeStart;
+    const left = cycleWidth
+      ? homeStart + ((rel % cycleWidth) + cycleWidth) % cycleWidth
+      : homeStart + rel;
+    vp.scrollLeft = left;
+    syncCurrentFromScroll(left);
   }
-  syncCurrentFromScroll();
   rafId = requestAnimationFrame(tick);
 }
 
@@ -173,22 +167,9 @@ function onScroll() {
   });
 }
 
-function syncCurrentFromScroll() {
-  const vp = viewportEl.value;
-  if (!vp) return;
-  const center = vp.scrollLeft + vp.clientWidth / 2;
-  let best = 0;
-  let bestDist = Infinity;
-  for (let i = 0; i < loopFrames.length; i++) {
-    const frame = frameEls.value[i];
-    if (!frame) continue;
-    const d = Math.abs(frame.offsetLeft + frame.offsetWidth / 2 - center);
-    if (d < bestDist) {
-      bestDist = d;
-      best = i;
-    }
-  }
-  setCurrent(best);
+function syncCurrentFromScroll(left = viewportEl.value?.scrollLeft) {
+  if (!cycleWidth || left == null) return;
+  setCurrent(Math.round((left - homeStart) / (cycleWidth / N)));
 }
 
 function scheduleSnap() {
@@ -429,11 +410,11 @@ onBeforeUnmount(() => {
         @pointerup="onPointerUp"
         @pointercancel="onPointerUp"
       >
-        <div class="track">
+        <div ref="track" class="track">
           <article
             v-for="(m, i) in loopFrames"
             :key="(i >= N ? 'b' : i >= 0 ? 'h' : 'a') + '-' + m.year + '-' + i"
-            :ref="(el) => (frameEls[i] = el)"
+            v-memo="[current === logical(i)]"
             :class="['filmframe', eraClass(m.year), { on: current === logical(i), clone: i < N || i >= 2 * N }]"
             :aria-hidden="i < N || i >= 2 * N ? 'true' : undefined"
             :aria-label="i >= N && i < 2 * N ? `Frame ${pad2(logical(i) + 1)}: ${m.year}` : undefined"
@@ -461,7 +442,7 @@ onBeforeUnmount(() => {
               <div v-else class="awaiting"><span>{{ m.year }}</span></div>
             </div>
             <p class="edge-print" aria-hidden="true">
-              RANTAU CHRONICLE · FRAME {{ pad2(logical(i) + 1) }} · {{ m.year }} · KODAK SAFETY 5063
+              RANTAU · FRAME {{ pad2(logical(i) + 1) }} · {{ m.year }}
             </p>
             <div class="sprockets bottom" aria-hidden="true"></div>
           </article>
@@ -690,8 +671,8 @@ onBeforeUnmount(() => {
 }
 .edge-print {
   margin: 5px 2px;
-  font: 700 8px/1.5 Arial, sans-serif;
-  letter-spacing: 2.4px;
+  font: 700 12px/1.2 Arial, sans-serif;
+  letter-spacing: 0.07em;
   color: #d9c79a;
   text-transform: uppercase;
   white-space: nowrap;
@@ -837,7 +818,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(90deg, transparent, #b98a3c8c, transparent);
 }
 .slate {
-  font: 700 11px/1.6 Arial, sans-serif;
+  font: 700 12px/1.5 Arial, sans-serif;
   letter-spacing: 3px;
   color: #8f3131;
   text-transform: uppercase;
