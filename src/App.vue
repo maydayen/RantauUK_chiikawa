@@ -275,7 +275,7 @@ const totalLabel = computed(() =>
       <p>{{ data.footer.text }}</p>
     </div>
   </footer>
-  <dialog ref="dialog" :class="{ 'ticket-dialog': isTickets || isVolunteer || isStall }" aria-labelledby="title">
+  <dialog ref="dialog" class="ticket-dialog" aria-labelledby="title">
     <!-- Ticket reservation modal -->
     <template v-if="isTickets">
       <button aria-label="Close" class="close ticket-close" @click="dialog.close()">×</button>
@@ -417,31 +417,35 @@ const totalLabel = computed(() =>
       </form>
     </template>
     <template v-else>
-      <button aria-label="Close" class="close" @click="dialog.close()">×</button>
-      <small>Rantau UK · Demo</small>
-      <h3 id="title">{{ action }}</h3>
+      <button aria-label="Close" class="close ticket-close" @click="dialog.close()">×</button>
+      <div class="ticket-bunting" aria-hidden="true"></div>
+      <small class="ticket-kicker">Rantau UK · Demo</small>
+      <h3 id="title" class="ticket-title">{{ action }}</h3>
       <template v-if="member"
         ><b>{{ member.role }}</b>
         <p>{{ member.hometown }} → {{ member.uk_base }}</p>
         <p>{{ member.bio }}</p>
         <blockquote>“{{ member.quote }}”</blockquote></template
       >
-      <p v-else-if="action === 'Social media'">
+      <p v-else-if="action === 'Social media'" class="ticket-sub">
         These fictional handles are for the hackathon demo only.
       </p>
-      <div v-else-if="done" role="status">
+      <div v-else-if="done" role="status" class="demo-done-card">
         <b>Demo complete</b>
         <p>{{ choice }}</p>
-        No booking or application was sent. No payment was taken.
+        <span>No booking or application was sent. No payment was taken.</span>
       </div>
       <form v-else @submit.prevent="done = true">
-        <label
-          >{{ options === a.chapters ? "Your chapter" : "Choose an option"
-          }}<select v-model="choice">
-            <option v-for="o in options" :key="o">{{ o }}</option>
-          </select></label
-        >
-        <p>Preview only. No personal details or payment needed.</p>
+        <p class="ticket-sub">
+          Free network access across 7 UK chapters, event updates, and welfare support.
+        </p>
+        <b class="field-label">{{
+          options === a.chapters ? "Your chapter" : "Choose an option"
+        }}</b>
+        <select v-model="choice" :aria-label="options === a.chapters ? 'Your chapter' : 'Choose an option'">
+          <option v-for="o in options" :key="o">{{ o }}</option>
+        </select>
+        <p class="ticket-note">Preview only. No personal details or payment needed.</p>
         <button class="btn">Confirm demo →</button>
       </form>
     </template>
@@ -484,5 +488,246 @@ const totalLabel = computed(() =>
   .brand:active .blossom g path {
     transform: scale(0.82);
   }
+}
+
+/* Festival tickets, Volunteer, Stall & Membership modal */
+.ticket-dialog {
+  width: min(94vw, 500px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 28px 26px 24px;
+  border-radius: 22px;
+  background: #fffdf8;
+  border: 1.5px solid rgba(16, 46, 71, 0.16);
+  box-shadow: 0 24px 60px rgba(16, 46, 71, 0.28);
+  color: var(--ink);
+}
+
+.ticket-bunting {
+  height: 6px;
+  margin: -28px -26px 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    #102e47 0 24px,
+    #c73624 24px 48px,
+    #ffc753 48px 72px,
+    #0d6973 72px 96px
+  );
+}
+
+.ticket-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 46, 71, 0.08);
+  color: var(--ink);
+  font: 700 20px / 1 Arial, sans-serif;
+  border: none;
+  cursor: pointer;
+}
+
+.ticket-close:hover {
+  background: rgba(199, 54, 36, 0.14);
+  color: var(--red);
+}
+
+.ticket-kicker {
+  display: block;
+  font: 700 11px / 1.25 Arial, sans-serif;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin: 0 36px 6px 0;
+}
+
+.ticket-title {
+  font: 700 clamp(22px, 3vw, 28px) / 1.15 Georgia, serif;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.ticket-sub {
+  font: 14px / 1.45 Arial, sans-serif;
+  color: rgba(16, 46, 71, 0.74);
+  margin: 0 0 18px;
+}
+
+.field-label {
+  display: block;
+  font: 700 11.5px / 1.2 Arial, sans-serif;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 14px 0 8px;
+}
+
+.tier-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tier-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(16, 46, 71, 0.16);
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.tier-card:hover {
+  border-color: rgba(16, 46, 71, 0.35);
+}
+
+.tier-card.selected {
+  border-color: var(--red);
+  background: #fff6ea;
+  box-shadow: 0 0 0 2px rgba(199, 54, 36, 0.12);
+}
+
+.tier-card input[type="radio"] {
+  accent-color: var(--red);
+  margin: 0;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.tier-name {
+  flex: 1;
+  font: 600 14px / 1.3 Arial, sans-serif;
+  color: var(--ink);
+}
+
+.tier-price {
+  font: 800 15px / 1 Georgia, serif;
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.ticket-dialog select {
+  display: block;
+  width: 100%;
+  background: white;
+  border: 1.5px solid #d9d2bd;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font: 0.92rem / 1.4 Arial, sans-serif;
+  color: var(--ink);
+}
+
+.qty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 14px;
+}
+
+.qty-row .field-label {
+  margin: 0;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid rgba(16, 46, 71, 0.2);
+  border-radius: 999px;
+  background: white;
+  overflow: hidden;
+}
+
+.stepper button {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font: 700 16px / 1 Arial, sans-serif;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.stepper button:hover:not(:disabled) {
+  background: rgba(16, 46, 71, 0.06);
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepper span {
+  min-width: 28px;
+  text-align: center;
+  font: 700 14px / 1 Arial, sans-serif;
+  color: var(--ink);
+}
+
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #f6ead0;
+  border: 1px dashed rgba(16, 46, 71, 0.25);
+  margin-bottom: 10px;
+}
+
+.total-label {
+  font: 600 13px / 1.3 Arial, sans-serif;
+  color: var(--ink);
+}
+
+.total-price {
+  font: 800 20px / 1 Georgia, serif;
+  color: var(--red);
+  white-space: nowrap;
+}
+
+.ticket-note {
+  font: 12px / 1.4 Arial, sans-serif;
+  color: rgba(16, 46, 71, 0.65);
+  margin: 14px 0 12px;
+  text-align: center;
+}
+
+.demo-done-card {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #f6ead0;
+  border: 1px dashed rgba(16, 46, 71, 0.25);
+  font: 14px / 1.5 Arial, sans-serif;
+}
+
+.demo-done-card b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.demo-done-card p {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--red);
+}
+
+.ticket-dialog form .btn {
+  width: 100%;
+  justify-content: center;
 }
 </style>
