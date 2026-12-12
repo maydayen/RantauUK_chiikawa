@@ -1,32 +1,783 @@
 <script setup>
 import data from "../../contents.json";
-import { ref, computed } from "vue";
+import HistoryBatik from "../HistoryBatik.vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+
+/*
+ * "Our Story, Frame by Frame" — one continuous horizontal film reel.
+ * Native horizontal scrolling (overflow-x) for gestures; autoplay moves
+ * scrollLeft via rAF with elapsed-time pacing and pauses on interaction,
+ * when the tab is hidden or the reel leaves the viewport. Non-active
+ * state changes only touch Vue when the focused frame index changes.
+ */
+
 const history = data.history;
-const year = ref(0);
-const milestone = computed(() => history.milestones[year.value]);
+const milestones = history.milestones;
+const facts = Object.fromEntries(data.about.key_facts.map((f) => [f.label, f.value]));
+
+// Intrinsic dimensions of optimized 960w milestone assets in /public/images/history/
+const imageDims = {
+  1998: { w: 960, h: 720 },
+  2001: { w: 960, h: 640 },
+  2006: { w: 960, h: 640 },
+  2012: { w: 960, h: 640 },
+  2017: { w: 960, h: 640 },
+  2020: { w: 960, h: 540 },
+  2023: { w: 960, h: 640 },
+  2026: { w: 960, h: 640 },
+};
+const hasAsset = (year) => Object.prototype.hasOwnProperty.call(imageDims, year);
+
+const captions = Object.fromEntries(milestones.map((m) => [m.year, m.image_prompt]));
+const pad2 = (n) => String(n).padStart(2, "0");
+
+// Static era grading per milestone: vintage → faded → contemporary.
+const eraClass = (year) =>
+  year <= 2006 ? "era-vintage" : year <= 2017 ? "era-faded" : "era-modern";
+
+const playing = ref(false);
+const finished = ref(false);
+const current = ref(0);
+
+const reelEl = ref(null);
+const viewportEl = ref(null);
+const frameEls = ref([]);
+
+let rafId = 0;
+let lastTs = 0;
+let snapTimer = 0;
+let dragPointer = null;
+let dragMoved = false;
+let reelVisible = true;
+let userPaused = false; // manual pause survives scrolling away and back
+let hasStarted = false;
+let driftAcc = 0; // fractional px carried between frames (scrollLeft rounds to ints)
+const SPEED = 42; // px per second, slow cinematic drift
+
+const activeMilestone = computed(() => milestones[current.value]);
+
+function frameLeft(i) {
+  const vp = viewportEl.value;
+  const frame = frameEls.value[i];
+  if (!vp || !frame) return 0;
+  return frame.offsetLeft - (vp.clientWidth - frame.offsetWidth) / 2;
+}
+
+function setCurrent(i) {
+  if (i < 0 || i >= milestones.length || i === current.value) return;
+  current.value = i;
+}
+
+/* ---- autoplay: one rAF loop, elapsed-time paced, zero Vue state per frame ---- */
+function tick(ts) {
+  if (!playing.value) return;
+  const vp = viewportEl.value;
+  if (!vp) return stopPlayback();
+  const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+  const max = vp.scrollWidth - vp.clientWidth;
+  driftAcc += SPEED * dt;
+  const whole = Math.floor(driftAcc);
+  if (whole >= 1) {
+    driftAcc -= whole;
+    const next = vp.scrollLeft + whole;
+    if (next >= max - 1) {
+      vp.scrollLeft = max;
+      driftAcc = 0;
+      stopPlayback();
+      finished.value = true;
+      syncCurrentFromScroll();
+      return;
+    }
+    vp.scrollLeft = next;
+  }
+  syncCurrentFromScroll();
+  rafId = requestAnimationFrame(tick);
+}
+
+function startPlayback() {
+  if (playing.value) return;
+  finished.value = false;
+  driftAcc = 0;
+  playing.value = true;
+  lastTs = performance.now();
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopPlayback(byUser = false) {
+  playing.value = false;
+  if (byUser) userPaused = true;
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = 0;
+  scheduleSnap();
+}
+
+function togglePlay() {
+  if (playing.value) stopPlayback(true);
+  else if (finished.value) replay();
+  else {
+    userPaused = false;
+    startPlayback();
+  }
+}
+
+function replay() {
+  const vp = viewportEl.value;
+  if (!vp) return;
+  stopPlayback();
+  finished.value = false;
+  hasStarted = true;
+  userPaused = false;
+  vp.scrollLeft = 0;
+  syncCurrentFromScroll();
+  startPlayback();
+}
+
+/* ---- manual scrolling: passive listener + rAF-throttled index sync ---- */
+let scrollRaf = 0;
+function onScroll() {
+  if (playing.value || scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    syncCurrentFromScroll();
+    scheduleSnap();
+  });
+}
+
+function syncCurrentFromScroll() {
+  const vp = viewportEl.value;
+  if (!vp) return;
+  const center = vp.scrollLeft + vp.clientWidth / 2;
+  let best = 0;
+  let bestDist = Infinity;
+  for (let i = 0; i < milestones.length; i++) {
+    const frame = frameEls.value[i];
+    if (!frame) continue;
+    const d = Math.abs(frame.offsetLeft + frame.offsetWidth / 2 - center);
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
+  }
+  setCurrent(best);
+}
+
+function scheduleSnap() {
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(snapToCurrent, 140);
+}
+
+function snapToCurrent() {
+  const vp = viewportEl.value;
+  if (!vp || playing.value || dragPointer !== null) return;
+  const left = frameLeft(current.value);
+  if (Math.abs(vp.scrollLeft - left) > 4) {
+    vp.scrollTo({ left, behavior: "smooth" });
+  }
+}
+
+/* ---- navigation ---- */
+function goTo(i) {
+  const vp = viewportEl.value;
+  if (!vp) return;
+  const wasPlaying = playing.value;
+  stopPlayback(true);
+  finished.value = false;
+  userPaused = !wasPlaying; // a manual pause survives; autoplay resumes after the glide
+  setCurrent(Math.max(0, Math.min(i, milestones.length - 1)));
+  vp.scrollTo({ left: frameLeft(current.value), behavior: "smooth" });
+  if (wasPlaying && reelVisible && !document.hidden) {
+    // resume the drift once the smooth scroll has settled on the target
+    clearTimeout(glideTimer);
+    glideTimer = setTimeout(() => {
+      if (!userPaused && !playing.value && reelVisible && !document.hidden) startPlayback();
+    }, 900);
+  }
+}
+let glideTimer = 0;
+const next = () => goTo(current.value + 1);
+const prev = () => goTo(current.value - 1);
+
+function onKey(e) {
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    next();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    prev();
+  } else if (e.key === " " && e.target === viewportEl.value) {
+    e.preventDefault();
+    togglePlay();
+  }
+}
+
+/* ---- mouse drag (touch swipes use native scrolling) ---- */
+const dragStartX = { value: 0 };
+const dragStartScroll = { value: 0 };
+
+function onPointerDown(e) {
+  if (e.pointerType === "touch" || e.button !== 0) return;
+  dragPointer = e.pointerId;
+  dragMoved = false;
+  dragStartX.value = e.clientX;
+  dragStartScroll.value = viewportEl.value?.scrollLeft ?? 0;
+  viewportEl.value?.setPointerCapture(e.pointerId);
+}
+function onPointerMove(e) {
+  if (dragPointer !== e.pointerId) return;
+  const vp = viewportEl.value;
+  if (!vp) return;
+  const dx = e.clientX - dragStartX.value;
+  if (Math.abs(dx) > 4 && !dragMoved) {
+    dragMoved = true;
+    stopPlayback(true);
+    vp.style.scrollBehavior = "auto";
+  }
+  if (dragMoved) vp.scrollLeft = dragStartScroll.value - dx;
+}
+function onPointerUp(e) {
+  if (dragPointer !== e.pointerId) return;
+  dragPointer = null;
+  const vp = viewportEl.value;
+  if (vp) {
+    vp.style.scrollBehavior = "";
+    if (dragMoved) syncCurrentFromScroll();
+  }
+  if (dragMoved) scheduleSnap();
+}
+
+/* ---- lifecycle ---- */
+let visibilityHandler;
+let io;
+
+onMounted(() => {
+  const vp = viewportEl.value;
+  vp.addEventListener("scroll", onScroll, { passive: true });
+
+  const mq = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+  if (!mq?.matches) {
+    // One observer: starts playback on first appearance, pauses whenever
+    // the reel leaves the viewport, resumes when it returns (unless the
+    // user manually paused).
+    io = new IntersectionObserver(
+      ([entry]) => {
+        reelVisible = entry.isIntersecting;
+        if (!reelVisible) stopPlayback();
+        else if (!hasStarted && !document.hidden) {
+          hasStarted = true;
+          startPlayback();
+        } else if (hasStarted && !userPaused && !playing.value && !document.hidden) {
+          startPlayback();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(reelEl.value);
+    visibilityHandler = () => {
+      if (document.hidden) stopPlayback();
+      else if (reelVisible && hasStarted && !userPaused && !playing.value) startPlayback();
+    };
+    document.addEventListener("visibilitychange", visibilityHandler);
+  }
+
+  document.addEventListener("keydown", onKey);
+});
+
+onBeforeUnmount(() => {
+  stopPlayback();
+  clearTimeout(snapTimer);
+  clearTimeout(glideTimer);
+  if (scrollRaf) cancelAnimationFrame(scrollRaf);
+  io?.disconnect();
+  document.removeEventListener("keydown", onKey);
+  document.removeEventListener("visibilitychange", visibilityHandler);
+  viewportEl.value?.removeEventListener("scroll", onScroll);
+});
 </script>
+
 <template>
-  <section id="history" class="mint">
-    <div class="wrap">
-      <small>Our history</small>
-      <h1>{{ history.intro }}</h1>
-      <div class="years">
+  <section id="history" class="cinema">
+    <HistoryBatik />
+    <div class="wrap head">
+      <h1>Our Story, Frame by Frame.</h1>
+      <p class="intro">{{ history.intro }}</p>
+    </div>
+
+    <!-- Year navigation: timeline selector above the reel -->
+    <div class="yearnav">
+      <div class="years" role="tablist" aria-label="Jump to a milestone year">
         <button
-          v-for="(item, i) in history.milestones"
-          :key="item.year"
-          :aria-pressed="year === i"
-          @click="year = i"
+          v-for="(m, i) in milestones"
+          :key="m.year"
+          type="button"
+          role="tab"
+          :aria-selected="current === i"
+          :class="{ on: current === i }"
+          @click="goTo(i)"
         >
-          {{ item.year }}
+          {{ m.year }}
         </button>
       </div>
-      <div class="story" aria-live="polite">
-        <em>{{ milestone.year }}</em>
-        <div>
-          <h3>{{ milestone.title }}</h3>
-          <p>{{ milestone.body }}</p>
+    </div>
+
+    <!-- Continuous film reel -->
+    <div
+      ref="reelEl"
+      class="reel"
+      :class="{ playing }"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Rantau UK history film reel"
+    >
+      <div
+        ref="viewportEl"
+        class="viewport"
+        tabindex="0"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerUp"
+      >
+        <div class="track">
+          <article
+            v-for="(m, i) in milestones"
+            :key="m.year"
+            :ref="(el) => (frameEls[i] = el)"
+            :class="['filmframe', eraClass(m.year), { on: current === i }]"
+            :aria-label="`Frame ${pad2(i + 1)}: ${m.year}`"
+          >
+            <div class="sprockets top" aria-hidden="true">
+              <span v-for="n in 14" :key="n"></span>
+            </div>
+            <div class="gate">
+              <picture v-if="hasAsset(m.year)">
+                <source
+                  type="image/avif"
+                  :srcset="`/images/history/${m.year}-580.avif 580w, /images/history/${m.year}.avif 960w`"
+                  sizes="(max-width: 760px) 78vw, 420px"
+                />
+                <img
+                  :src="`/images/history/${m.year}.webp`"
+                  :srcset="`/images/history/${m.year}-580.webp 580w, /images/history/${m.year}.webp 960w`"
+                  sizes="(max-width: 760px) 78vw, 420px"
+                  :alt="`${m.year} — ${m.title}`"
+                  :loading="i === 0 ? 'eager' : 'lazy'"
+                  :fetchpriority="i === 0 ? 'high' : 'low'"
+                  :width="imageDims[m.year].w"
+                  :height="imageDims[m.year].h"
+                  decoding="async"
+                />
+              </picture>
+              <div v-else class="awaiting"><span>{{ m.year }}</span></div>
+            </div>
+            <p class="edge-print" aria-hidden="true">
+              RANTAU CHRONICLE · FRAME {{ pad2(i + 1) }} · {{ m.year }} · KODAK SAFETY 5063
+            </p>
+            <div class="sprockets bottom" aria-hidden="true">
+              <span v-for="n in 14" :key="n"></span>
+            </div>
+          </article>
         </div>
       </div>
+      <div class="grain" aria-hidden="true"></div>
+    </div>
+
+    <!-- Minimalist playback controls: directly under the reel -->
+    <div class="playbar" aria-label="Playback controls">
+      <button type="button" class="ctl" :disabled="current === 0" @click="prev" aria-label="Previous frame">
+        ◀
+      </button>
+      <button type="button" class="ctl play" @click="togglePlay" :aria-label="playing ? 'Pause' : finished ? 'Replay' : 'Play'">
+        {{ playing ? "⏸" : finished ? "↺" : "▶" }}
+      </button>
+      <button
+        type="button"
+        class="ctl"
+        :disabled="current === milestones.length - 1"
+        @click="next"
+        aria-label="Next frame"
+      >
+        ▶
+      </button>
+    </div>
+
+    <!-- Selected frame story: sits tight under the controls -->
+    <div class="wrap storypanel" aria-live="polite">
+      <Transition name="fade" mode="out-in">
+        <div :key="activeMilestone.year" class="storycard">
+          <p class="slate">
+            FRAME {{ pad2(current + 1) }} / {{ pad2(milestones.length) }} · {{ activeMilestone.year }}
+          </p>
+          <h2>{{ activeMilestone.title }}</h2>
+          <p class="body">{{ activeMilestone.body }}</p>
+          <p class="caption">
+            Archival illustration — {{ captions[activeMilestone.year] }}
+          </p>
+        </div>
+      </Transition>
     </div>
   </section>
 </template>
+
+<style scoped>
+.cinema {
+  position: relative;
+  background:
+    radial-gradient(60% 34% at 50% 0%, #fbf3dd, transparent 70%),
+    linear-gradient(180deg, #f8f0da, #f4ecd6 55%, #efe4c9 100%);
+  color: #33271b;
+  padding: 34px 0 40px;
+  /* clip both axes so the decorative layers never bleed outside the
+     section and re-clip on every compositor pass */
+  overflow: clip;
+}
+/* every content layer sits above the batik decoration */
+.head,
+.yearnav,
+.reel,
+.playbar,
+.storypanel {
+  position: relative;
+  z-index: 1;
+}
+.head {
+  text-align: center;
+  max-width: 900px;
+  padding-top: 14px;
+}
+.head h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font: bold clamp(28px, 3vw, 44px)/1.05 Georgia, serif;
+  letter-spacing: -0.03em;
+  color: #1d2a3a;
+  margin: 2px 0;
+  white-space: nowrap;
+}
+/* small batik rule accents flanking the heading */
+.head h1::before,
+.head h1::after {
+  content: "";
+  flex: 0 0 auto;
+  width: clamp(28px, 4vw, 56px);
+  height: 10px;
+  background:
+    radial-gradient(circle at 50% 50%, #b98a3c 1.5px, transparent 2px) 0 0 / 8px 8px repeat-x,
+    linear-gradient(90deg, #b98a3c66, #b98a3c33);
+  border-radius: 5px;
+  opacity: 0.55;
+}
+.head h1::after {
+  transform: scaleX(-1);
+}
+.intro {
+  font: italic 700 clamp(15px, 1.3vw, 18px)/1.4 Georgia, serif;
+  color: #6b5a44;
+  margin: 4px 0 0;
+}
+
+/* ---- reel ---- */
+.reel {
+  position: relative;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #241b12, #2e2318 55%, #241b12);
+  padding: 14px 0;
+  box-shadow: inset 0 2px 10px #00000066, inset 0 -2px 10px #00000066, 0 14px 30px -18px #241b1288;
+}
+.viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  outline-offset: -3px;
+}
+.viewport:active {
+  cursor: grabbing;
+}
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  /* edge padding = half a frame so the first and last frames can centre */
+  padding: 0 calc(50vw - clamp(150px, 17vw, 215px));
+}
+
+/* Film frame: dark border, sprocket strips, image inside the gate */
+.filmframe {
+  flex: 0 0 auto;
+  width: clamp(280px, 29vw, 390px);
+  background: #1a130b;
+  border: 1px solid #3a2d1c;
+  padding: 6px 8px;
+  opacity: 0.72;
+  transform: scale(0.97);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.filmframe.on {
+  opacity: 1;
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .filmframe {
+    transition: none;
+  }
+}
+.sprockets {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 4px;
+}
+.sprockets span {
+  width: 16px;
+  height: 11px;
+  background: #f6efe0;
+  border-radius: 2.5px;
+  box-shadow: inset 0 1px 1px #00000055;
+}
+.gate {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0d0a06;
+}
+.gate picture,
+.gate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Static era grading — painted once per image, never animated */
+.era-vintage img {
+  filter: sepia(0.32) saturate(0.82) contrast(0.96) brightness(0.97);
+}
+.era-faded img {
+  filter: sepia(0.14) saturate(0.88) contrast(0.94) brightness(1.02);
+}
+.era-modern img {
+  filter: none;
+}
+.awaiting {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  color: #6b5a44;
+  font: 700 34px Georgia, serif;
+}
+.edge-print {
+  margin: 5px 2px;
+  font: 700 8px/1.5 Arial, sans-serif;
+  letter-spacing: 2.4px;
+  color: #d9c79a;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Subtle static grain overlay over the whole strip — plain opacity, no
+   blend mode (blend modes re-composite the whole stacking context on
+   every frame transition and caused the batik background to flicker) */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/images/history/paper-grain.webp");
+  background-size: 256px 256px;
+  opacity: 0.07;
+}
+
+/* ---- minimalist playback controls (bottom, secondary) ---- */
+.playbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ctl {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #33271b3d;
+  border-radius: 50%;
+  background: transparent;
+  color: #33271b;
+  font: 13px/1 Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ctl:hover:not(:disabled) {
+  background: #33271b;
+  border-color: #33271b;
+  color: #f6efe0;
+}
+.ctl:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.ctl.play {
+  width: 46px;
+  height: 46px;
+  background: #8f3131;
+  border-color: #6f2525;
+  color: #f6efe0;
+  font-size: 14px;
+}
+.ctl.play:hover {
+  background: #6f2525;
+}
+.prev-ico {
+  font-size: 10px;
+  letter-spacing: -1px;
+}
+/* ---- year navigation (above the reel) ---- */
+.yearnav {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0 10px;
+}
+.years {
+  display: flex;
+  gap: 26px;
+  justify-content: center;
+}
+.years button {
+  position: relative;
+  min-width: 52px;
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: #6b5a44;
+  font: 700 13px Arial, sans-serif;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.years button::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 18px;
+  height: 2px;
+  transform: translateX(-50%) scaleX(0);
+  background: #8f3131;
+  transition: transform 0.22s ease;
+}
+.years button:hover {
+  color: #1d2a3a;
+}
+.years button.on {
+  color: #1d2a3a;
+}
+.years button.on::after {
+  transform: translateX(-50%) scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .years button::after {
+    transition: none;
+  }
+}
+
+/* ---- story panel: directly under the playbar ---- */
+.storypanel {
+  /* sized for the longest description so frame switches don't shift layout */
+  min-height: 150px;
+}
+.storycard {
+  max-width: 640px;
+  margin: 6px auto 0;
+  text-align: center;
+}
+/* batik hairline above the description block */
+.storycard::before {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 1px;
+  margin: 0 auto 12px;
+  background: linear-gradient(90deg, transparent, #b98a3c8c, transparent);
+}
+.slate {
+  font: 700 11px/1.6 Arial, sans-serif;
+  letter-spacing: 3px;
+  color: #8f3131;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+.storycard h2 {
+  font: bold clamp(24px, 2.6vw, 36px)/1.15 Georgia, serif;
+  color: #1d2a3a;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+.body {
+  font: 16px/1.65 Georgia, serif;
+  color: #33271b;
+  margin: 0 auto;
+  max-width: 62ch;
+}
+.caption {
+  font: italic 12.5px/1.6 Georgia, serif;
+  color: #6b5a44;
+  border-top: 1px solid #33271b26;
+  display: inline-block;
+  margin-top: 16px;
+  padding-top: 8px;
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.28s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .cinema {
+    padding: 40px 0 60px;
+  }
+  .filmframe {
+    width: min(76vw, 340px);
+  }
+  .head h1 {
+    white-space: normal;
+  }
+  .yearnav {
+    margin: 12px 0 8px;
+  }
+  .years {
+    gap: 16px;
+  }
+  .years button {
+    min-width: 42px;
+    font-size: 12px;
+  }
+  .storypanel {
+    min-height: 0;
+  }
+  .storycard {
+    margin-top: 4px;
+  }
+  .playbar {
+    margin-top: 12px;
+  }
+}
+</style>
