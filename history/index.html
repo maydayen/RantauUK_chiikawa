@@ -2,9 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/mark.svg" />
-    <title>History — Rantau UK</title>
+    <title>History — The Rantau Chronicle | Rantau UK</title>
+    <meta
+      name="description"
+      content="The Rantau Chronicle: the history of Rantau UK, the fictional Malaysian diaspora network in Britain — from a 1998 kitchen-table mailing list to 42 associations across seven UK chapters."
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="/images/history/1998-580.avif 580w, /images/history/1998.avif 960w"
+      imagesizes="(max-width: 760px) 78vw, 420px"
+      fetchpriority="high"
+    />
+    <style>
+      /* Prevent footer layout shift before async History component mounts */
+      #app > main {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+    </style>
+    <!--
+      History route chunks: hashed names change per build, so these hints are
+      injected at build time by the vite plugin in vite.config.js.
+    -->
+    <link rel="modulepreload" href="/__HISTORY_CHUNK__" />
+    <link rel="modulepreload" href="/__CONTENTS_CHUNK__" />
   </head>
   <body>
     <div id="app"></div>

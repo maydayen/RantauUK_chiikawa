@@ -1,0 +1,8 @@
+{
+  "appId": "uk.rantau.app",
+  "appName": "Rantau UK",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
