@@ -5,6 +5,7 @@ import { ref, computed, onMounted, onUnmounted } from "vue";
 const f = data.flagship_event;
 const day = ref(0);
 const evening = ref(false);
+const nightReady = ref(false);
 const picked = ref(null);
 const emit = defineEmits(["show"]);
 const zoomed = ref(false);
@@ -196,7 +197,7 @@ function pickSize() {
   return "small";
 }
 function popCracker(e) {
-  if (e.target.closest(".tickets")) return;
+  if (e.target.closest(".tickets, .postcards")) return;
   const section = e.currentTarget;
   const r = section.getBoundingClientRect();
   const color = crackerColors[Math.floor(Math.random() * crackerColors.length)];
@@ -269,7 +270,7 @@ function popCracker(e) {
         <div>
           <figure
             class="artwork-card"
-            :class="{ 'night-mode': evening }"
+            :class="{ 'night-mode': evening && nightReady }"
             :aria-label="'Illustration of ' + f.venue"
           >
             <div
@@ -305,8 +306,9 @@ function popCracker(e) {
                 aria-hidden="true"
               />
               <img
-                v-if="!nightArtFailed && !artFailed"
+                v-if="(evening || nightReady) && !nightArtFailed && !artFailed"
                 class="venue-artwork night"
+                @load="nightReady = true"
                 :class="{ zoomed: zoomed && evening }"
                 :style="{ transformOrigin: origin }"
                 src="/images/riverside-fields-festival-pasar-malam.jpg"
@@ -381,21 +383,26 @@ function popCracker(e) {
           <article
             class="postcard"
             :class="{ flipped: pcFlipped }"
-            @click="pcFlipped = !pcFlipped"
           >
             <div class="postcard-inner">
-              <div class="postcard-face postcard-front">
-                <img :src="stamps[pcIndex].src" :alt="stamps[pcIndex].alt" />
+              <div class="postcard-face postcard-front" :aria-hidden="pcFlipped">
+                <img loading="lazy" decoding="async" fetchpriority="low" :src="stamps[pcIndex].src" :alt="stamps[pcIndex].alt" />
                 <span class="postcard-tag">{{ stamps[pcIndex].label }}</span>
-                <span class="postcard-hint front-hint">Click the postcard to read the back</span>
+                <span class="postcard-hint front-hint">Read details →</span>
               </div>
-              <div class="postcard-face postcard-back">
+              <div class="postcard-face postcard-back" :aria-hidden="!pcFlipped">
                 <h4>{{ stamps[pcIndex].label }}</h4>
                 <p class="postcard-message">{{ stamps[pcIndex].back }}</p>
                 <p class="postcard-meta">Riverside Fields, London · Festival Rantau 2027</p>
-                <span class="postcard-hint">Click again to flip back to the picture</span>
+                <span class="postcard-hint">← Back to photo</span>
               </div>
             </div>
+            <button
+              type="button"
+              class="flip-control"
+              :aria-label="(pcFlipped ? 'Back to photo: ' : 'Read details: ') + stamps[pcIndex].tab"
+              @click="pcFlipped = !pcFlipped"
+            ></button>
           </article>
         </div>
       </div>
@@ -539,6 +546,160 @@ function popCracker(e) {
 </template>
 
 <style scoped>
+/* Both sides share a grid cell so the longer face sets the height before flipping. */
+.folder-row {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.folder-tab {
+  flex: 1;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 6px;
+  line-height: 1.25;
+}
+.folder-tab.open {
+  background: #ffc753;
+  color: #102e47;
+}
+.folder-tab.open .tab-pin {
+  background: #a33222;
+}
+.folder-pocket {
+  padding: 10px;
+}
+.postcard {
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.postcard-inner {
+  display: grid;
+  aspect-ratio: auto;
+}
+.postcard-face {
+  grid-area: 1 / 1;
+  position: relative;
+  min-width: 0;
+  box-shadow: 0 2px 6px #102e4726;
+}
+.postcard-front img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+.postcard-front {
+  min-height: 100%;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+.postcard-back {
+  background: #fffaed;
+  color: #102e47;
+  padding: clamp(16px, 2vw, 24px);
+  gap: 12px;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.postcard-back h4 {
+  color: #92351f;
+  font-size: 1.35rem;
+  text-wrap: balance;
+}
+.postcard-back .postcard-message {
+  margin: 0;
+  font: 1rem/1.55 Arial, sans-serif;
+}
+.postcard-back .postcard-meta {
+  font-size: 0.8125rem !important;
+  color: #525760;
+}
+.postcard-hint {
+  font: bold 0.8125rem/1.4 Arial, sans-serif;
+  background: #102e47;
+}
+.postcard-back .postcard-hint {
+  background: transparent;
+  color: #87331e;
+  width: 100%;
+  padding-inline: 0;
+}
+.flip-control {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+.flip-control:focus-visible, .folder-tab:focus-visible {
+  outline: 3px solid #116965;
+  outline-offset: -4px;
+}
+@media (max-width: 960px) {
+  .folder-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .folder-row .postcards, .folder-row .beside-folder {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 0;
+  }
+}
+@media (max-width: 640px), (min-width: 961px) and (max-width: 1140px) {
+  .folder-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .folder-tab, .folder-tab.open {
+    top: auto;
+    margin: 0;
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: clamp(0.875rem, 3.8vw, 1rem);
+    letter-spacing: 0;
+  }
+  .folder-pocket {
+    border-radius: 10px;
+    padding: 7px;
+  }
+  .postcard-front {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    background: #fffaed;
+  }
+  .postcard-front img {
+    position: static;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .postcard-tag, .front-hint {
+    position: static;
+    background: transparent;
+    border-radius: 0;
+    padding: 0 16px 14px;
+    color: #87331e;
+  }
+  .postcard-tag {
+    margin-block: auto;
+    padding-block: 14px 6px;
+    color: #102e47;
+    font-size: 1.15rem;
+    letter-spacing: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .postcard-inner { transition: none; }
+}
+
 .festival-page {
   position: relative;
 }
