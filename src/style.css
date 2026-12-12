@@ -1,3 +1,4 @@
+@import "tailwindcss";
 
 :root {
   --ink: #102e47;
@@ -97,11 +98,10 @@ nav {
   font-size: 15px;
 }
 
-/* Never rely on the UA default link colour (#0000ee): it fails contrast on
-   dark surfaces and makes contrast audits dependent on transparent layers. */
 a {
   color: inherit;
 }
+
 nav a:hover,
 nav [aria-current] {
   color: var(--red);
@@ -233,11 +233,10 @@ p {
   color: var(--paper);
 }
 
-/* Links in dark sections otherwise fall back to UA default blue (#0000ee),
-   which fails contrast on the dark ink background. */
 .dark a {
   color: inherit;
 }
+
 .stats {
   display: flex;
   justify-content: space-around;
