@@ -475,5 +475,5 @@ header .btn[aria-current] {
   background: var(--red);
 }
 main {
-  min-height: 60vh;
+  min-height: 100vh;
 }

@@ -6,8 +6,8 @@ const v = data.vision_mission;
 const about = data.about;
 const testimonials = data.optional_extras.testimonials;
 const voicePhotos = [
-  "/voices/aina.jpg",
-  "/voices/ravi.jpg",
+  "/voices/aina.webp",
+  "/voices/ravi.webp",
 ];
 const visionParts = v.vision.split("feels at home");
 const emit = defineEmits(["show"]);
@@ -156,7 +156,6 @@ function stampStyle(idx) {
 onMounted(() => {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
   reducedMotion.value = mq.matches;
-  updateScrollProgress();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
 });
@@ -188,7 +187,7 @@ const commitmentMeta = [
   {
     num: "01",
     tag: "42 associations · 7 UK chapters",
-    stamp: "/stamps/connect.png",
+    stamp: "/stamps/connect.webp",
     accent: "#5d2879",
     soft: "#f4ebf9",
     extra:
@@ -197,7 +196,7 @@ const commitmentMeta = [
   {
     num: "02",
     tag: "Welfare helpline & Arrival Buddies",
-    stamp: "/stamps/support.png",
+    stamp: "/stamps/support.webp",
     accent: "#255d9e",
     soft: "#e9f1fb",
     extra:
@@ -206,7 +205,7 @@ const commitmentMeta = [
   {
     num: "03",
     tag: "Festival Rantau & cultural nights",
-    stamp: "/stamps/celebrate.png",
+    stamp: "/stamps/celebrate.webp",
     accent: "#5c331c",
     soft: "#f5ede6",
     extra:
@@ -215,7 +214,7 @@ const commitmentMeta = [
   {
     num: "04",
     tag: "Rantau Talks & career mentoring",
-    stamp: "/stamps/give-back.png",
+    stamp: "/stamps/give-back.webp",
     accent: "#a63620",
     soft: "#fbece8",
     extra:
@@ -231,7 +230,7 @@ const valueDetails = [
     subtitle: "Unity in diversity",
     cardBg: "#f2f6fa",
     cardAccent: "#184e77",
-    cardPattern: "url('/values/bg-blue.jpg')",
+    cardPattern: "url('/values/bg-blue.webp')",
     metaLeftLabel: "COMMUNITY",
     metaLeftValue: "All 13 states",
     metaRightLabel: "EDITION",
@@ -244,7 +243,7 @@ const valueDetails = [
     subtitle: "Collective spirit",
     cardBg: "#f2f7f3",
     cardAccent: "#0f6b5b",
-    cardPattern: "url('/values/bg-green.jpg')",
+    cardPattern: "url('/values/bg-green.webp')",
     metaLeftLabel: "VOLUNTEERS",
     metaLeftValue: "100% unpaid",
     metaRightLabel: "CHAPTERS",
@@ -257,7 +256,7 @@ const valueDetails = [
     subtitle: "Mutual respect",
     cardBg: "#fcf4f2",
     cardAccent: "#a62639",
-    cardPattern: "url('/values/bg-red.jpg')",
+    cardPattern: "url('/values/bg-red.webp')",
     metaLeftLabel: "BRIDGE",
     metaLeftValue: "Malaysia · UK",
     metaRightLabel: "NETWORK",
@@ -321,7 +320,13 @@ const valueDetails = [
               }"
             >
               <img
-                src="/batik-hero.png"
+                src="/batik-hero.webp"
+                srcset="/batik-hero-sm.webp 420w, /batik-hero.webp 540w"
+                sizes="(max-width: 860px) 420px, 540px"
+                width="540"
+                height="587"
+                fetchpriority="high"
+                decoding="async"
                 alt="Illustration of a Malaysian woman presenting colourful hand-painted batik cloths"
                 class="hero-batik-art"
               />
@@ -428,6 +433,10 @@ const valueDetails = [
               >
                 <img
                   :src="commitmentMeta[idx]?.stamp"
+                  width="260"
+                  height="356"
+                  loading="lazy"
+                  decoding="async"
                   :alt="`${item.title} — Malaysia Truly Asia commemorative stamp`"
                   class="journey-stamp-img"
                 />
@@ -589,6 +598,10 @@ const valueDetails = [
                   <img
                     v-if="voicePhotos[i]"
                     :src="voicePhotos[i]"
+                    width="360"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
                     :alt="`${t.name} — ${t.context}`"
                     class="polaroid-img"
                   />
@@ -624,7 +637,15 @@ const valueDetails = [
                 <!-- Left-top brand flower -->
                 <div class="ticket-top-row">
                   <div class="ticket-brand">
-                    <img src="/mark.svg" alt="" class="ticket-flower" />
+                    <img
+                      src="/mark.svg"
+                      width="38"
+                      height="38"
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                      class="ticket-flower"
+                    />
                     <span class="ticket-brand-name">Rantau UK</span>
                   </div>
                 </div>
@@ -699,7 +720,7 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.png");
+  background-image: url("/commitments-pattern.webp");
   background-repeat: repeat;
   background-size: 460px auto;
   opacity: 0.075;
@@ -725,6 +746,7 @@ const valueDetails = [
 .hero-batik-inner {
   position: relative;
   width: 100%;
+  aspect-ratio: 540 / 587;
   transition: transform 0.25s ease-out;
   will-change: transform;
 }
@@ -907,7 +929,7 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.png");
+  background-image: url("/commitments-pattern.webp");
   background-repeat: repeat;
   background-size: 460px auto;
   opacity: 0.075;
@@ -1182,7 +1204,7 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.png");
+  background-image: url("/commitments-pattern.webp");
   background-repeat: repeat;
   background-size: 460px auto;
   opacity: 0.075;
@@ -1239,7 +1261,7 @@ const valueDetails = [
   display: block;
   width: 100%;
   height: 7px;
-  background-image: url("/batik-trim.jpg");
+  background-image: url("/batik-trim.webp");
   background-size: 260px auto;
   background-position: center;
   flex-shrink: 0;
@@ -1386,7 +1408,7 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.png");
+  background-image: url("/commitments-pattern.webp");
   background-repeat: repeat;
   background-size: 460px auto;
   opacity: 0.075;
@@ -1541,7 +1563,7 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.png");
+  background-image: url("/commitments-pattern.webp");
   background-repeat: repeat;
   background-size: 460px auto;
   opacity: 0.075;
@@ -1592,7 +1614,7 @@ const valueDetails = [
       rgba(244, 251, 253, 0.16) 76%,
       rgba(27, 46, 89, 0.08) 100%
     ),
-    url("/ticket-skyline.jpg");
+    url("/ticket-skyline.webp");
   background-size: cover;
   background-position: right bottom;
   background-repeat: no-repeat;

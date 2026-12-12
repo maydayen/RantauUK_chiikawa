@@ -52,7 +52,7 @@ function show(title, person = null, selected = null) {
   <header @keydown.esc="menu = false">
     <div class="wrap row">
       <a class="brand" href="/" @click="menu = false"
-        ><img src="/mark.svg" alt="" />Rantau UK</a
+        ><img src="/mark.svg" width="45" height="45" alt="" />Rantau UK</a
       >
       <nav :class="{ open: menu }" @click="menu = false">
         <a
@@ -87,7 +87,9 @@ function show(title, person = null, selected = null) {
     <div class="wrap">
       <div class="split">
         <div>
-          <a class="brand" href="/"><img src="/mark.svg" alt="" />Rantau UK</a>
+          <a class="brand" href="/"
+            ><img src="/mark.svg" width="45" height="45" alt="" />Rantau UK</a
+          >
           <p>{{ a.based_in }}</p>
           {{ contact.address }}
         </div>

@@ -7,43 +7,43 @@ const c = data.committee;
 // Each of the 8 committee members is paired with its matching gold line-art front stamp and full-colour heritage back stamp
 const memberStamps = [
   {
-    front: "/committee/front-harimau.jpg",
-    back: "/committee/harimau.png",
+    front: "/committee/front-harimau.webp",
+    back: "/committee/harimau.webp",
     label: "Harimau Malaya",
   },
   {
-    front: "/committee/front-tapir.jpg",
-    back: "/committee/tapir.png",
+    front: "/committee/front-tapir.webp",
+    back: "/committee/tapir.webp",
     label: "Tapir Malaya",
   },
   {
-    front: "/committee/front-kapal-layar.jpg",
-    back: "/committee/kapal-layar.png",
+    front: "/committee/front-kapal-layar.webp",
+    back: "/committee/kapal-layar.webp",
     label: "Kapal Layar",
   },
   {
-    front: "/committee/front-wau-bulan.jpg",
-    back: "/committee/wau-bulan.png",
+    front: "/committee/front-wau-bulan.webp",
+    back: "/committee/wau-bulan.webp",
     label: "Wau Bulan",
   },
   {
-    front: "/committee/front-rafflesia.jpg",
-    back: "/committee/rafflesia.png",
+    front: "/committee/front-rafflesia.webp",
+    back: "/committee/rafflesia.webp",
     label: "Bunga Rafflesia",
   },
   {
-    front: "/committee/front-monyet.jpg",
-    back: "/committee/monyet.png",
+    front: "/committee/front-monyet.webp",
+    back: "/committee/monyet.webp",
     label: "Monyet",
   },
   {
-    front: "/committee/front-christ-church.jpg",
-    back: "/committee/christ-church.png",
+    front: "/committee/front-christ-church.webp",
+    back: "/committee/christ-church.webp",
     label: "Christ Church Melaka",
   },
   {
-    front: "/committee/front-kenyalang.jpg",
-    back: "/committee/kenyalang.png",
+    front: "/committee/front-kenyalang.webp",
+    back: "/committee/kenyalang.webp",
     label: "Burung Kenyalang",
   },
 ];
@@ -115,6 +115,11 @@ function toggleFlip(idx) {
                 <span class="stamp-face stamp-front">
                   <img
                     :src="memberStamps[idx]?.front"
+                    width="380"
+                    height="540"
+                    :fetchpriority="idx < 4 ? 'high' : 'auto'"
+                    :loading="idx < 4 ? 'eager' : 'lazy'"
+                    decoding="async"
                     :alt="`${memberStamps[idx]?.label} gold line-art stamp for ${person.name}`"
                     class="stamp-img"
                   />
@@ -124,6 +129,10 @@ function toggleFlip(idx) {
                 <span class="stamp-face stamp-back">
                   <img
                     :src="memberStamps[idx]?.back"
+                    width="380"
+                    height="540"
+                    loading="lazy"
+                    decoding="async"
                     :alt="`${memberStamps[idx]?.label} full-colour Warisan Malaysia stamp for ${person.name}`"
                     class="stamp-img"
                   />
@@ -160,7 +169,7 @@ function toggleFlip(idx) {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.png");
+  background-image: url("/commitments-pattern.webp");
   background-repeat: repeat;
   background-size: 460px auto;
   opacity: 0.075;
