@@ -9,7 +9,7 @@
 | Resource | Link |
 | --- | --- |
 | **Deployed Website** | `<!-- Paste your deployed URL here -->` |
-| **Android APK** | [Download app-debug.apk](./app-debug.apk) |
+| **Android APK** | [Download app-debug.apk](https://github.com/maydayen/RantauUK_chiikawa/raw/main/app-debug.apk) |
 
 > **Demo content — fictional organisation**
 > Built for the **WEB '26 Hackathon**. Rantau UK (*Rangkaian Anak Rantau Malaysia UK*), its people, history, figures, venues (including *Riverside Fields*), and contact details are fictional and presented for demonstration only.
@@ -95,7 +95,7 @@ This outputs the production bundle to `dist/` and serves it at `http://localhost
 
 ## Building the Android APK
 
-A prebuilt debug APK is available directly in the repository root at [`app-debug.apk`](./app-debug.apk) (sideload on Android with **Install unknown apps** enabled).
+A prebuilt debug APK is available for direct download at [`app-debug.apk`](https://github.com/maydayen/RantauUK_chiikawa/raw/main/app-debug.apk) (sideload on Android with **Install unknown apps** enabled).
 
 ### Option 1: GitHub Actions (Cloud Build)
 1. Push your changes to `main` or `master` (or trigger **Actions → Build Android APK → Run workflow** manually on GitHub).
