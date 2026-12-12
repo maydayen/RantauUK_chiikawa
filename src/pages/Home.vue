@@ -14,8 +14,24 @@ const titles = [
   "Key facts",
   "Regional chapters",
 ];
+const card = ref(null);
+let shuffle;
 const direction = ref(0);
 function change(step) {
+  shuffle?.cancel();
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    shuffle = card.value.animate(
+      [
+        { transform: "none" },
+        {
+          transform: `translate(${-step * 1.1}%, -5px) rotate(${-step * 0.65}deg)`,
+          offset: 0.37,
+        },
+        { transform: "none" },
+      ],
+      { duration: 340, easing: "ease-in-out" },
+    );
+  }
   direction.value = step;
   current.value = (current.value + step + titles.length) % titles.length;
 }
@@ -48,6 +64,7 @@ function finish(e) {
       <div class="envelope" aria-hidden="true"><div class="flap"></div></div>
       <div
         class="card"
+        ref="card"
         :class="{ forward: direction === 1, backward: direction === -1 }"
         @touchstart.passive="begin"
         @touchend.passive="finish"
@@ -221,8 +238,19 @@ function finish(e) {
   padding: clamp(36px, 4.4vw, 68px) 5.6% 22px;
   min-height: clamp(485px, 41vw, 610px);
   border-radius: 5px;
-  background: url(/paper.svg), #fffaea;
-  box-shadow: 0 5px 20px #4b291533;
+  background:
+    url(/paper.svg),
+    linear-gradient(
+      110deg,
+      #f8eacb66,
+      transparent 23%,
+      transparent 76%,
+      #eacda52e
+    ),
+    #fffaea;
+  box-shadow:
+    inset 0 0 18px #9e6c2512,
+    0 5px 20px #4b291533;
   outline: 1px solid #ad82564a;
   outline-offset: -12px;
 }
@@ -245,7 +273,8 @@ small {
 h1 {
   font: normal clamp(40px, 5.28vw, 76px)/1.01 Georgia;
   letter-spacing: -0.05em;
-  margin: 21px 0;
+  margin: 20px 0;
+  text-wrap: balance;
 }
 em {
   color: #ae3724;
@@ -257,6 +286,7 @@ h1.sub {
 p {
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.62;
+  text-wrap: pretty;
 }
 .links,
 .pager {
@@ -278,6 +308,7 @@ p {
   justify-content: center;
   margin-top: 20px;
   gap: 21px;
+  font-variant-numeric: tabular-nums;
 }
 .pager button {
   width: 44px;

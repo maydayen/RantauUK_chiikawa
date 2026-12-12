@@ -80,7 +80,7 @@ watch(
           />
           <path
             fill="#241937"
-            d="M-53-8Q-90-79-39-138C-59-244 47-229 39-175C28-137 15-148 41-105C72-33 10 45-53-8"
+            d="M-53-8Q-90-79-39-138Q-10-175 25-141L41-105C72-33 10 45-53-8"
           />
           <path
             fill="#473163"
@@ -115,24 +115,6 @@ watch(
             stroke="#251a37"
             fill="none"
             stroke-width="4"
-          />
-          <circle cx="9" cy="-177" r="19" fill="#d55320" />
-          <path
-            d="M0-175q4-19 17-5"
-            stroke="#211832"
-            stroke-width="5"
-            fill="none"
-          />
-          <path d="M29-199Q111-222 149-147Q94-179 33-161Z" fill="url(#bill)" />
-          <path
-            d="M36-176q60-24 108 25"
-            stroke="#542119"
-            fill="none"
-            stroke-width="3"
-          />
-          <path
-            d="M-10-206C-5-248 71-231 52-289C101-266 80-191 9-191Q-6-191-10-206"
-            fill="url(#horn)"
           />
         </g>
       </defs>
@@ -170,12 +152,41 @@ watch(
             stroke="#684357"
             stroke-width="23"
           />
-          <g class="bird">
-            <use href="#pair" transform="translate(117 259) scale(.84)" />
-            <use
-              href="#pair"
-              transform="translate(293 312) rotate(-13) scale(-.67 .67)"
-            />
+          <g
+            v-for="(pose, index) in [
+              'translate(117 259) scale(.84)',
+              'translate(293 312) rotate(-13) scale(-.67 .67)',
+            ]"
+            :key="pose"
+            :transform="pose"
+            :class="{ younger: index === 1 }"
+          >
+            <use href="#pair" />
+            <g class="head">
+              <path
+                fill="#241937"
+                d="M-39-132C-59-244 47-229 39-175Q27-150 30-130Q-7-114-39-132"
+              />
+              <circle cx="9" cy="-177" r="19" fill="#d55320" />
+              <g class="eye">
+                <circle cx="9" cy="-177" r="10" fill="#211832" />
+                <circle cx="12" cy="-181" r="3" fill="#fff4ca" />
+              </g>
+              <path
+                d="M29-199Q111-222 149-147Q94-179 33-161Z"
+                fill="url(#bill)"
+              />
+              <path
+                d="M36-176q60-24 108 25"
+                stroke="#542119"
+                fill="none"
+                stroke-width="3"
+              />
+              <path
+                d="M-10-206C-5-248 71-231 52-289C101-266 80-191 9-191Q-6-191-10-206"
+                fill="url(#horn)"
+              />
+            </g>
           </g>
           <circle
             v-for="i in 12"
@@ -200,6 +211,7 @@ watch(
       </g>
     </svg>
     <svg
+      :key="'ink' + page"
       class="cancel"
       viewBox="0 0 210 110"
       stroke="currentColor"
@@ -284,17 +296,42 @@ figure > svg:first-child {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .bird {
-    transform-origin: 200px 280px;
-    transition: transform 0.35s;
+  .head {
+    transform-origin: 0 -139px;
+    transition: transform 0.4s cubic-bezier(0.3, 0.8, 0.35, 1);
   }
-  .active .bird {
-    transform: rotate(-3deg);
+  .active .head {
+    transform: rotate(6deg);
   }
-  .active .cancel {
-    animation: press 0.35s ease-out;
+  .active .younger .head {
+    transform: rotate(-8deg);
+    transition-delay: 0.09s;
+  }
+  .eye {
+    transform-origin: 9px -177px;
+  }
+  .active .eye {
+    animation: blink 0.23s 0.12s;
+  }
+  .active .younger .eye {
+    animation-delay: 0.36s;
+  }
+  @keyframes blink {
+    45%,
+    55% {
+      transform: scaleY(0.09);
+    }
+  }
+  .cancel {
+    transform-origin: 74% 50%;
+    animation: press 0.3s 0.19s backwards;
   }
   @keyframes press {
+    65% {
+      transform: rotate(-17deg) scale(0.97);
+      opacity: 1;
+      stroke-width: 3px;
+    }
     from {
       transform: rotate(-21deg) scale(1.28);
       opacity: 0.1;

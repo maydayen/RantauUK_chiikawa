@@ -15,7 +15,7 @@
         <stop stop-color="#ffce5f" />
         <stop offset="1" stop-color="#e76b39" />
       </linearGradient>
-      <g id="palm" stroke="#ffe9ae">
+      <g id="palm" class="leaf" stroke="#ffe9ae">
         <path
           d="M0 0Q-120-89 11-245Q92-69 0 0Z"
           fill="url(#jade)"
@@ -36,7 +36,7 @@
           opacity=".69"
         />
       </g>
-      <g id="hibiscus">
+      <g id="hibiscus" class="flower">
         <g v-for="n in 5" :key="n" :transform="'rotate(' + 72 * n + ')'">
           <path
             d="M0 0C-8-34-95-66-57-107Q-63-135-39-132Q-31-151-12-140Q5-166 21-140Q52-150 49-127Q88-108 53-69Z"
@@ -145,5 +145,29 @@
 .right {
   transform-origin: 50% 50%;
   transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flower {
+    animation: bloom 0.85s 0.12s ease-out backwards;
+  }
+  .leaf {
+    animation: sway 3.6s ease-in-out;
+  }
+  @keyframes bloom {
+    from {
+      transform: scale(0.86) rotate(-5deg);
+    }
+    75% {
+      transform: scale(1.015);
+    }
+  }
+  @keyframes sway {
+    30% {
+      transform: rotate(2.5deg);
+    }
+    70% {
+      transform: rotate(-1.6deg);
+    }
+  }
 }
 </style>
