@@ -122,7 +122,7 @@ function toggleFlip(idx) {
                     :src="memberStamps[idx]?.front"
                     width="380"
                     height="540"
-                    :fetchpriority="idx === 0 ? 'high' : 'auto'"
+                    :fetchpriority="idx === 0 ? 'high' : 'low'"
                     :loading="idx < 4 ? 'eager' : 'lazy'"
                     decoding="async"
                     :alt="`${memberStamps[idx]?.label} gold line-art stamp for ${person.name}`"
@@ -175,7 +175,7 @@ function toggleFlip(idx) {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.webp");
+  background-image: url("/commitments-pattern.webp?v=3");
   background-repeat: repeat;
   background-size: 460px auto;
   opacity: 0.075;

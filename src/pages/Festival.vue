@@ -56,6 +56,23 @@ const nightMarkers = [
 
 // Festival postcards in a folder: each card has a labelled tab ("pin")
 // sticking out of the folder pocket; click a tab to open that postcard.
+// Reserve the folder layout but let the venue photo finish first on phones.
+const folder = ref(null);
+const loadPhoto = ref(false);
+let folderObserver;
+onMounted(() => {
+  if (!("IntersectionObserver" in window)) {
+    loadPhoto.value = true;
+    return;
+  }
+  folderObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    loadPhoto.value = true;
+    folderObserver.disconnect();
+  }, { rootMargin: "400px 0px" });
+  folderObserver.observe(folder.value);
+});
+onUnmounted(() => folderObserver?.disconnect());
 const pcIndex = ref(0);
 const pcFlipped = ref(false);
 const previewImages = new Map();
@@ -312,6 +329,7 @@ function popCracker(e) {
               <img
                 v-if="!artFailed"
                 class="venue-artwork base"
+                fetchpriority="high"
                 width="1344"
                 height="756"
                 :srcset="zoomed ? undefined : '/images/riverside-fields-festival-768.webp 768w, /images/riverside-fields-festival.jpg 1344w'"
@@ -380,7 +398,7 @@ function popCracker(e) {
         </div>
       </div>
       <div class="folder-row">
-      <div class="postcards" aria-label="Festival postcards in a folder">
+      <div ref="folder" class="postcards" aria-label="Festival postcards in a folder">
         <!-- Folder tabs ("pins") stick out of the pocket; click one to open that postcard -->
         <div class="folder-tabs" role="tablist" aria-label="Choose a postcard">
           <button
@@ -406,7 +424,7 @@ function popCracker(e) {
             <div :key="pcIndex" class="postcard-inner">
               <div class="postcard-face postcard-front" :aria-hidden="pcFlipped">
                 <img
-                  loading="lazy"
+                  v-if="loadPhoto || pcIndex !== 0"
                   decoding="async"
                   width="1344"
                   height="756"

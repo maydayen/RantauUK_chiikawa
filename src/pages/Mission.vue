@@ -346,6 +346,7 @@ const valueDetails = [
                 :style="stampStyle(idx)"
               >
                 <img
+                  v-if="Math.abs(idx - activeStage) <= 1"
                   :src="commitmentMeta[idx]?.stamp"
                   :srcset="`${commitmentMeta[idx]?.stampSm} 220w, ${commitmentMeta[idx]?.stamp} 340w`"
                   sizes="(max-width: 760px) 185px, 310px"
@@ -647,7 +648,7 @@ const valueDetails = [
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/hero/hero-batik-bg.webp?v=3");
+  background-image: url("/commitments-pattern.webp?v=3");
   background-repeat: repeat;
   background-size: 180px auto;
   opacity: 0.045;

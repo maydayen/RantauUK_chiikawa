@@ -42,12 +42,7 @@
         min-height: 100dvh;
       }
     </style>
-    <!--
-      History route chunks: hashed names change per build, so these hints are
-      injected at build time by the vite plugin in vite.config.js.
-    -->
-    <link rel="modulepreload" href="/__HISTORY_CHUNK__" />
-    <link rel="modulepreload" href="/__CONTENTS_CHUNK__" />
+    <link rel="preload" as="image" type="image/avif" href="/images/history/paper-grain.avif" />
   </head>
   <body>
     <div id="app"></div>
