@@ -20,8 +20,9 @@ function checkScroll() {
 async function readLetter() {
   reveal();
   await nextTick();
-  paper.value.querySelector("[aria-roledescription=carousel]").focus({ preventScroll: true });
-  paper.value.scrollIntoView({ block: "start" });
+  const deck = paper.value.querySelector("[aria-roledescription=carousel]");
+  deck.focus({ preventScroll: true });
+  deck.scrollIntoView({ block: "start" });
 }
 onMounted(() => {
   window.addEventListener("scroll", checkScroll, { passive: true });
@@ -119,7 +120,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   padding: calc(132px + clamp(68px, 11svh, 108px)) 0 6svh;
 }
 #letters {
-  width: min(79%, 1080px);
+  width: min(79%, 950px);
   margin: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);

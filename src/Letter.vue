@@ -24,7 +24,7 @@ defineEmits(["read"]);
           <circle r="4" fill="#96271a" />
           <circle cx="11" cy="-11" r="3" fill="#ffdb8a" /></svg></span
     ></span>
-    <span>{{ opened ? "Read letter" : "Open letter" }} ↓</span>
+    <span>{{ opened ? "View postcards" : "Open envelope" }} ↓</span>
   </button>
 </template>
 <style scoped>
@@ -102,6 +102,9 @@ defineEmits(["read"]);
   .flap,
   .mail {
     transition: transform 0.32s ease-out;
+  }
+  .letter:not(.opened):is(:hover, :focus-visible) .flap {
+    transform: perspective(180px) rotateX(42deg);
   }
   .letter:hover .mail {
     transform: rotate(0deg) translateY(-2px);

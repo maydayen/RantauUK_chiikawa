@@ -354,7 +354,44 @@ output {
 output span {
   color: #736044;
 }
+@media (min-width: 761px) {
+  .deck, .papers {
+    scroll-margin-top: 59px;
+  }
+  .postcard {
+    padding-block: clamp(18px, 3svh, 34px);
+  }
+  .art {
+    max-width: 310px;
+  }
+  .postal {
+    margin-bottom: 10px;
+  }
+  .postal span {
+    width: clamp(54px, 7svh, 68px);
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: clamp(29px, 2.7vw, 39px);
+  }
+  p {
+    font-size: clamp(17px, 1.25vw, 19px);
+  }
+  ul, dl {
+    margin: 0;
+    padding: 0;
+  }
+  li, dl div {
+    padding-block: 5px;
+  }
+  .pager {
+    margin-top: 24px;
+  }
+}
 @media (max-width: 760px) {
+  .deck, .papers {
+    scroll-margin-top: 36px;
+  }
   .postcard {
     display: block;
     position: relative;
