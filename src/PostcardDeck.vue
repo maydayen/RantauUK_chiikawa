@@ -49,7 +49,6 @@ function endSwipe(event) {
     turn(dx < 0 ? 1 : -1);
 }
 
-const number = (n) => String(n).padStart(2, "0");
 function turn(step) {
   slide?.cancel();
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -174,17 +173,16 @@ function turn(step) {
     </div>
     <div class="pager">
       <button aria-label="Previous postcard" @click="turn(-1)">←</button>
-      <output aria-atomic="true"
-        ><span class="sr-only">{{ titles[page] }} — </span
-        >{{ number(page + 1) }}
-        <span>/ {{ number(titles.length) }}</span></output
-      >
+      <output aria-atomic="true">
+        {{ titles[page] }} — {{ page + 1 }} of {{ titles.length }}
+      </output>
       <button aria-label="Next postcard" @click="turn(1)">→</button>
     </div>
   </div>
 </template>
 <style scoped>
 .deck {
+  position: relative;
   color: #183b38;
   font: 16px/1.65 Arial, sans-serif;
   min-width: 0;
@@ -342,37 +340,51 @@ dd {
   color: #a33222;
 }
 .pager {
+  position: absolute;
+  inset: 0 -68px;
   display: flex;
-  width: max-content;
-  max-width: 100%;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin: 36px auto 0;
-  padding: 6px;
-  border-radius: 50px;
-  background: #fff9e9;
-  box-shadow: 0 3px 12px #54341829;
+  pointer-events: none;
 }
 .pager button {
-  width: 46px;
-  height: 46px;
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   background: #123f39;
   border-radius: 50%;
   color: white;
-  border: 0;
+  border: 3px solid #fff9e9;
+  box-shadow: 0 3px 12px #54341840;
   cursor: pointer;
   font-size: 24px;
 }
 .pager button:is(:hover, :focus-visible) {
   background: #a33222;
 }
-output {
-  font: bold 16px/1.4 Arial, sans-serif;
-  letter-spacing: 1px;
+.pager button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
-output span {
-  color: #736044;
+.pager output {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .pager {
+    inset-inline: max(-50px, -6%);
+  }
+  .pager button {
+    width: 44px;
+    height: 44px;
+    border-width: 2px;
+  }
 }
 ul, dl {
   margin: 0;
@@ -403,9 +415,6 @@ ul, dl {
   li, dl div {
     padding-block: 5px;
   }
-  .pager {
-    margin-top: 24px;
-  }
 }
 @media (max-width: 760px) {
   .deck, .papers {
@@ -417,7 +426,7 @@ ul, dl {
   .postcard {
     display: block;
     position: relative;
-    padding: 18px 5%;
+    padding: 18px max(24px, 5%);
   }
   .art {
     width: 46%;
@@ -458,17 +467,7 @@ ul, dl {
   dl div, li {
     padding-block: 5px;
   }
-  .pager .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .pager {
-    margin-top: 24px;
-  }
+
 }
 .papers {
   touch-action: pan-y pinch-zoom;
