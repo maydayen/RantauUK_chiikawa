@@ -3,7 +3,7 @@ import data from "../contents.json";
 import StampMotif from "./StampMotif.vue";
 import { ref, useId } from "vue";
 const uid = useId();
-defineProps({ page: Number });
+defineProps({ page: Number, illustration: Boolean });
 const labels = [
   "two perched rhinoceros hornbills",
   "hibiscus",
@@ -16,7 +16,11 @@ const pressed = ref(false);
 </script>
 <template>
   <figure :class="{ active: pressed || hovered }">
-    <svg :key="page" viewBox="0 0 430 500" aria-hidden="true">
+    <svg
+      :key="page"
+      :viewBox="illustration ? '20 20 390 400' : '0 0 430 500'"
+      aria-hidden="true"
+    >
       <defs>
         <radialGradient :id="uid + '-bloom'" cx=".5" cy="1" r="1">
           <stop stop-color="#851635" />
@@ -236,6 +240,7 @@ const pressed = ref(false);
       </g>
     </svg>
     <svg
+      v-if="!illustration"
       :key="'ink' + page"
       class="cancel"
       viewBox="0 0 130 130"
@@ -277,12 +282,14 @@ const pressed = ref(false);
     <button
       type="button"
       :aria-label="
-        'Highlight ' +
-        labels[page] +
-        ' stamp, ' +
-        data.about.name +
-        ' ' +
-        data.about.founded
+        illustration
+          ? 'Highlight ' + labels[page]
+          : 'Highlight ' +
+            labels[page] +
+            ' stamp, ' +
+            data.about.name +
+            ' ' +
+            data.about.founded
       "
       :aria-pressed="pressed"
       @pointerenter="hovered = $event.pointerType === 'mouse'"

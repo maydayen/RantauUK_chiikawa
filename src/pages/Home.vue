@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, nextTick, onMounted, onUnmounted } from "vue";
+import PostcardDeck from "../PostcardDeck.vue";
 import Letter from "../Letter.vue";
 import data from "../../contents.json";
 import BatikEdges from "../BatikEdges.vue";
@@ -7,7 +8,6 @@ import Postage from "../Postage.vue";
 
 const a = data.about;
 const [opening, closing] = a.tagline.split(", ");
-const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
 const opened = ref(false);
 const paper = ref();
 function reveal() {
@@ -19,7 +19,7 @@ function checkScroll() {
 }
 function readLetter() {
   reveal();
-  paper.value.focus({ preventScroll: true });
+  nextTick(() => paper.value.focus({ preventScroll: true }));
   paper.value.scrollIntoView({ block: "start" });
 }
 onMounted(() => {
@@ -89,35 +89,12 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
       :class="{ opened }"
       :inert="!opened"
     >
-      <div class="sheet-paper">
-        <div v-for="(title, i) in titles" :key="title" class="part">
-          <Postage class="illustration" :page="i + 1" />
-          <div class="copy">
-            <h2>{{ title }}</h2>
-            <p v-if="i === 0">{{ a.name_meaning }}</p>
-            <template v-else-if="i === 1"
-              ><p>{{ a.description }}</p>
-              <strong>{{ a.founded }} · {{ a.based_in }}</strong></template
-            >
-            <dl v-else-if="i === 2">
-              <div v-for="fact in a.key_facts" :key="fact.label">
-                <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
-              </div>
-            </dl>
-            <ul v-else>
-              <li v-for="chapter in a.chapters" :key="chapter">
-                {{ chapter }}
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      <PostcardDeck />
     </div>
   </div>
 </template>
 <style scoped>
-#letters:not(.opened) .sheet-paper {
+#letters:not(.opened) {
   visibility: hidden;
 }
 .desk {
@@ -144,7 +121,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   width: min(79%, 1080px);
   margin: auto;
   display: grid;
-  gap: clamp(46px, 9vh, 100px);
+  grid-template-columns: minmax(0, 1fr);
   padding: 36px 0 10vh;
 }
 .backdrop {
@@ -386,94 +363,6 @@ p {
 }
 #letters {
   outline: none;
-}
-.sheet-paper {
-  border: 10px solid transparent;
-  background:
-    url(/paper.svg) padding-box,
-    linear-gradient(#fff9e9, #fff9e9) padding-box,
-    repeating-linear-gradient(
-        120deg,
-        #ae3f2d 0 14px,
-        #fff2d6 14px 34px,
-        #244e65 34px 48px,
-        #fff2d6 48px 68px
-      )
-      border-box;
-  box-shadow: 0 12px 32px #53371b33;
-  padding: 0 6%;
-  border-radius: 5px;
-}
-.part {
-  display: grid;
-  grid-template-columns: 34% 66%;
-  align-items: center;
-  padding: clamp(34px, 4vw, 56px) 0;
-}
-.part + .part {
-  border-top: 1px dashed #96643c80;
-}
-.illustration {
-  width: 72%;
-  max-width: 205px;
-  transform: rotate(-5deg);
-  margin-right: 12%;
-}
-.part:nth-child(even) .illustration {
-  transform: rotate(4deg);
-}
-.copy {
-  border-left: 1px solid #96643c70;
-  padding-left: 8%;
-  min-width: 0;
-}
-h2 {
-  font: normal clamp(30px, 3vw, 44px)/1.08 Georgia;
-  letter-spacing: -0.04em;
-  color: #95341f;
-  margin: 0 0 16px;
-  text-wrap: balance;
-}
-@media (max-width: 700px) {
-  .part {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .illustration {
-    width: 112px;
-    margin: 0;
-  }
-  .copy {
-    border: none;
-    padding: 0;
-    width: 100%;
-  }
-  h2 {
-    font-size: 27px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .opened .sheet-paper {
-    animation: unfold 0.36s ease-out;
-  }
-  @keyframes unfold {
-    from {
-      transform: translateY(14px);
-    }
-  }
-}
-dl div,
-li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid #92694a44;
-}
-dd {
-  font: 26px Georgia;
-  color: #ac3326;
 }
 @media (max-width: 800px) {
   .intro {
