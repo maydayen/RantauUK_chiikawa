@@ -222,6 +222,7 @@ function snapToCurrent() {
 }
 
 /* ---- navigation ---- */
+let initialPlayTimer = 0;
 let glideTimer = 0;
 let glideGen = 0; // invalidates pending autoplay-resume timers across rapid clicks
 
@@ -344,8 +345,8 @@ onMounted(() => {
           // Defer the first drift slightly so the initial paint settles —
           // starting mid-load keeps repainting during Lighthouse's
           // visual-progress window and drags Speed Index up.
-          setTimeout(() => {
-            if (reelVisible && !document.hidden) startPlayback();
+          initialPlayTimer = setTimeout(() => {
+            if (reelVisible && !userPaused && !document.hidden) startPlayback();
           }, 1200);
         } else if (hasStarted && !userPaused && !playing.value && !document.hidden) {
           startPlayback();
@@ -371,6 +372,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  clearTimeout(initialPlayTimer);
   stopPlayback();
   clearTimeout(snapTimer);
   clearTimeout(glideTimer);
@@ -471,13 +473,20 @@ onBeforeUnmount(() => {
     <!-- Minimalist playback controls: directly under the reel -->
     <div class="playbar" aria-label="Playback controls">
       <button type="button" class="ctl" @click="prev" aria-label="Previous frame">
-        ◀
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
       <button type="button" class="ctl play" @click="togglePlay" :aria-label="playing ? 'Pause' : 'Play'">
-        {{ playing ? "⏸" : "▶" }}
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path v-if="playing" d="M6 5h4v14H6zM14 5h4v14h-4z" />
+          <path v-else d="M7 4l13 8-13 8z" />
+        </svg>
       </button>
       <button type="button" class="ctl" @click="next" aria-label="Next frame">
-        ▶
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
     </div>
 
@@ -710,8 +719,8 @@ onBeforeUnmount(() => {
   margin-top: 10px;
 }
 .ctl {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -720,7 +729,6 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: transparent;
   color: #33271b;
-  font: 13px/1 Arial, sans-serif;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -735,14 +743,12 @@ onBeforeUnmount(() => {
   background: #8f3131;
   border-color: #6f2525;
   color: #f6efe0;
-  font-size: 14px;
 }
 .ctl.play:hover {
   background: #6f2525;
 }
-.prev-ico {
-  font-size: 10px;
-  letter-spacing: -1px;
+.ctl svg {
+  display: block;
 }
 /* ---- year navigation (above the reel) ---- */
 .yearnav {

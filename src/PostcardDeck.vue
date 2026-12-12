@@ -172,11 +172,19 @@ function turn(step) {
       </div>
     </div>
     <div class="pager">
-      <button aria-label="Previous postcard" @click="turn(-1)">←</button>
+      <button aria-label="Previous postcard" @click="turn(-1)">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+          <path d="M21 12H3m7-7-7 7 7 7" />
+        </svg>
+      </button>
       <output aria-atomic="true">
         {{ titles[page] }} — {{ page + 1 }} of {{ titles.length }}
       </output>
-      <button aria-label="Next postcard" @click="turn(1)">→</button>
+      <button aria-label="Next postcard" @click="turn(1)">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+          <path d="M3 12h18m-7-7 7 7-7 7" />
+        </svg>
+      </button>
     </div>
   </div>
 </template>
@@ -348,6 +356,8 @@ dd {
   pointer-events: none;
 }
 .pager button {
+  display: grid;
+  place-items: center;
   pointer-events: auto;
   box-sizing: border-box;
   width: 48px;
@@ -359,7 +369,14 @@ dd {
   border: 3px solid #fff9e9;
   box-shadow: 0 3px 12px #54341840;
   cursor: pointer;
-  font-size: 24px;
+}
+.pager svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .pager button:is(:hover, :focus-visible) {
   background: #a33222;
