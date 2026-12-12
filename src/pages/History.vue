@@ -1,7 +1,7 @@
 <script setup>
 import data from "../../contents.json";
 import HistoryBatik from "../HistoryBatik.vue";
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import { ref, onMounted, onBeforeUnmount } from "vue";
 
 /*
  * "Our Story, Frame by Frame" — one continuous horizontal film reel.
@@ -54,7 +54,7 @@ let hasStarted = false;
 let driftAcc = 0; // fractional px carried between frames (scrollLeft rounds to ints)
 const SPEED = 42; // px per second, slow cinematic drift
 
-const activeMilestone = computed(() => milestones[current.value]);
+let navigating = false;
 
 function frameLeft(i) {
   const vp = viewportEl.value;
@@ -139,7 +139,8 @@ function onScroll() {
   if (playing.value || scrollRaf) return;
   scrollRaf = requestAnimationFrame(() => {
     scrollRaf = 0;
-    syncCurrentFromScroll();
+    // Ignore intermediate frames during a year-button jump.
+    if (!navigating) syncCurrentFromScroll();
     scheduleSnap();
   });
 }
@@ -170,6 +171,7 @@ function scheduleSnap() {
 function snapToCurrent() {
   const vp = viewportEl.value;
   if (!vp || playing.value || dragPointer !== null) return;
+  navigating = false;
   const left = frameLeft(current.value);
   if (Math.abs(vp.scrollLeft - left) > 4) {
     vp.scrollTo({ left, behavior: "smooth" });
@@ -185,7 +187,10 @@ function goTo(i) {
   finished.value = false;
   userPaused = !wasPlaying; // a manual pause survives; autoplay resumes after the glide
   setCurrent(Math.max(0, Math.min(i, milestones.length - 1)));
-  vp.scrollTo({ left: frameLeft(current.value), behavior: "smooth" });
+  navigating = true;
+  const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+  vp.scrollTo({ left: frameLeft(current.value), behavior });
+  scheduleSnap();
   if (wasPlaying && reelVisible && !document.hidden) {
     // resume the drift once the smooth scroll has settled on the target
     clearTimeout(glideTimer);
@@ -216,6 +221,7 @@ const dragStartX = { value: 0 };
 const dragStartScroll = { value: 0 };
 
 function onPointerDown(e) {
+  navigating = false;
   if (e.pointerType === "touch" || e.button !== 0) return;
   dragPointer = e.pointerId;
   dragMoved = false;
@@ -297,7 +303,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section id="history" class="cinema">
-    <HistoryBatik />
+    <div class="backdrop" aria-hidden="true"><HistoryBatik /></div>
     <div class="wrap head">
       <h1>Our Story, Frame by Frame.</h1>
       <p class="intro">{{ history.intro }}</p>
@@ -333,6 +339,7 @@ onBeforeUnmount(() => {
         ref="viewportEl"
         class="viewport"
         tabindex="0"
+        @wheel.passive="navigating = false"
         @pointerdown="onPointerDown"
         @pointermove="onPointerMove"
         @pointerup="onPointerUp"
@@ -403,18 +410,22 @@ onBeforeUnmount(() => {
 
     <!-- Selected frame story: sits tight under the controls -->
     <div class="wrap storypanel" aria-live="polite">
-      <Transition name="fade" mode="out-in">
-        <div :key="activeMilestone.year" class="storycard">
-          <p class="slate">
-            FRAME {{ pad2(current + 1) }} / {{ pad2(milestones.length) }} · {{ activeMilestone.year }}
-          </p>
-          <h2>{{ activeMilestone.title }}</h2>
-          <p class="body">{{ activeMilestone.body }}</p>
-          <p class="caption">
-            Archival illustration — {{ captions[activeMilestone.year] }}
-          </p>
-        </div>
-      </Transition>
+      <!-- All frames contribute to layout, only the active one is readable. -->
+      <div
+        v-for="(item, i) in milestones"
+        :key="item.year"
+        class="storycard"
+        :class="{ active: current === i }"
+        :aria-hidden="current !== i"
+        :inert="current !== i"
+      >
+        <p class="slate">
+          FRAME {{ pad2(i + 1) }} / {{ pad2(milestones.length) }} · {{ item.year }}
+        </p>
+        <h2>{{ item.title }}</h2>
+        <p class="body">{{ item.body }}</p>
+        <p class="caption">Archival illustration — {{ captions[item.year] }}</p>
+      </div>
     </div>
   </section>
 </template>
@@ -422,14 +433,28 @@ onBeforeUnmount(() => {
 <style scoped>
 .cinema {
   position: relative;
+  /* Extend behind the fixed dock while keeping the heading below it. */
+  --dock-space: 120px;
+  margin-top: calc(-1 * var(--dock-space));
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(var(--dock-space) + clamp(8px, 2vh, 30px)) 0 clamp(12px, 1.8vh, 32px);
+  color: #33271b;
+  isolation: isolate;
+  overflow: clip;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
     radial-gradient(60% 34% at 50% 0%, #fbf3dd, transparent 70%),
     linear-gradient(180deg, #f8f0da, #f4ecd6 55%, #efe4c9 100%);
-  color: #33271b;
-  padding: 34px 0 40px;
-  /* clip both axes so the decorative layers never bleed outside the
-     section and re-clip on every compositor pass */
-  overflow: clip;
+}
+@media (max-width: 510px) {
+  .cinema {
+    --dock-space: 105px;
+  }
 }
 /* every content layer sits above the batik decoration */
 .head,
@@ -443,7 +468,7 @@ onBeforeUnmount(() => {
 .head {
   text-align: center;
   max-width: 900px;
-  padding-top: 14px;
+  padding-top: 4px;
 }
 .head h1 {
   display: flex;
@@ -483,10 +508,11 @@ onBeforeUnmount(() => {
   position: relative;
   margin: 0 auto;
   background: linear-gradient(180deg, #241b12, #2e2318 55%, #241b12);
-  padding: 14px 0;
+  padding: clamp(8px, 1.3vh, 14px) 0;
   box-shadow: inset 0 2px 10px #00000066, inset 0 -2px 10px #00000066, 0 14px 30px -18px #241b1288;
 }
 .viewport {
+  --frame-width: clamp(280px, 29vw, 390px);
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -506,13 +532,13 @@ onBeforeUnmount(() => {
   gap: 10px;
   width: max-content;
   /* edge padding = half a frame so the first and last frames can centre */
-  padding: 0 calc(50vw - clamp(150px, 17vw, 215px));
+  padding: 0 calc((100% - var(--frame-width)) / 2);
 }
 
 /* Film frame: dark border, sprocket strips, image inside the gate */
 .filmframe {
   flex: 0 0 auto;
-  width: clamp(280px, 29vw, 390px);
+  width: var(--frame-width);
   background: #1a130b;
   border: 1px solid #3a2d1c;
   padding: 6px 8px;
@@ -647,7 +673,8 @@ onBeforeUnmount(() => {
 }
 .years {
   display: flex;
-  gap: 26px;
+  margin: 0;
+  gap: clamp(10px, 2vw, 26px);
   justify-content: center;
 }
 .years button {
@@ -691,13 +718,29 @@ onBeforeUnmount(() => {
 
 /* ---- story panel: directly under the playbar ---- */
 .storypanel {
-  /* sized for the longest description so frame switches don't shift layout */
-  min-height: 150px;
+  display: grid;
+  justify-items: center;
 }
 .storycard {
-  max-width: 640px;
-  margin: 6px auto 0;
+  grid-area: 1 / 1;
+  align-self: start;
+  width: min(100%, 640px);
+  margin-top: 6px;
   text-align: center;
+  visibility: hidden;
+  opacity: 0;
+}
+.storycard.active {
+  visibility: visible;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .storycard {
+    transition: opacity 160ms ease-out, visibility 0s 160ms;
+  }
+  .storycard.active {
+    transition-delay: 0s;
+  }
 }
 /* batik hairline above the description block */
 .storycard::before {
@@ -732,30 +775,12 @@ onBeforeUnmount(() => {
   color: #6b5a44;
   border-top: 1px solid #33271b26;
   display: inline-block;
-  margin-top: 16px;
+  margin: 10px 0 0;
   padding-top: 8px;
 }
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.28s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .fade-enter-active,
-  .fade-leave-active {
-    transition: none;
-  }
-}
-
 @media (max-width: 760px) {
-  .cinema {
-    padding: 40px 0 60px;
-  }
-  .filmframe {
-    width: min(76vw, 340px);
+  .viewport {
+    --frame-width: min(76vw, 340px);
   }
   .head h1 {
     white-space: normal;
@@ -764,14 +789,13 @@ onBeforeUnmount(() => {
     margin: 12px 0 8px;
   }
   .years {
-    gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px 12px;
   }
   .years button {
     min-width: 42px;
     font-size: 12px;
-  }
-  .storypanel {
-    min-height: 0;
   }
   .storycard {
     margin-top: 4px;
