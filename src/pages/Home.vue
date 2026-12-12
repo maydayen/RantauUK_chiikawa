@@ -112,10 +112,11 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   pointer-events: none;
 }
 .intro {
+  box-sizing: border-box;
   display: grid;
-  place-items: center;
+  place-items: start center;
   min-height: 100svh;
-  padding: clamp(206px, 25vh, 268px) 0 9vh;
+  padding: calc(132px + clamp(68px, 11svh, 108px)) 0 6svh;
 }
 #letters {
   width: min(79%, 1080px);
@@ -142,7 +143,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
 }
 .envelope {
   position: absolute;
-  --rise: clamp(68px, 11vh, 108px);
+  --rise: clamp(68px, 11svh, 108px);
   inset: 0 1% -5%;
   z-index: -3;
   background: url(/paper.svg), linear-gradient(160deg, #dcad71, #c89051);
@@ -258,6 +259,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   z-index: -1;
 }
 .card {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 56% 44%;
   grid-template-rows: 1fr auto;
@@ -471,9 +473,9 @@ p {
     }
   }
 }
-@media (max-height: 740px) and (min-width: 801px) {
+@media (max-height: 800px) and (min-width: 801px) {
   .intro {
-    padding-top: 173px;
+    padding-top: 187px;
   }
   .envelope {
     --rise: 55px;
