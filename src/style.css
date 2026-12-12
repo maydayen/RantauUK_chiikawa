@@ -757,13 +757,6 @@ main {
   outline: none;
 }
 
-.turn-leave-active {
-  position: absolute;
-  top: 0;
-  width: 100%;
-  pointer-events: none;
-}
-
 @media (max-width: 939px) {
   .dock .row .btn {
     margin-left: auto;
@@ -848,24 +841,24 @@ main {
 @media (prefers-reduced-motion: no-preference) {
   .dock nav:before {
     transition:
-      width 0.27s,
-      transform 0.27s;
+      width 0.16s ease-out,
+      transform 0.16s ease-out;
   }
 
   .dock nav.open {
     animation: appear 0.2s ease-out;
   }
 
-  .turn-enter-active {
-    animation: appear 0.3s ease-out;
+  /* Animate only the incoming page, never two full views at once. */
+  .sheet.navigated {
+    animation: page-in 160ms ease-out;
   }
 
-  .turn-leave-active {
-    transition: opacity 0.12s;
-  }
-
-  .turn-leave-to {
-    opacity: 0;
+  @keyframes page-in {
+    from {
+      opacity: 0.85;
+      transform: translateY(3px);
+    }
   }
 
   @keyframes appear {

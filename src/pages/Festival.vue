@@ -58,6 +58,14 @@ const nightMarkers = [
 // sticking out of the folder pocket; click a tab to open that postcard.
 const pcIndex = ref(0);
 const pcFlipped = ref(false);
+const previewImages = new Map();
+function preparePostcard(src) {
+  if (navigator.connection?.saveData || previewImages.has(src) || stamps[pcIndex.value].src === src) return;
+  const image = new Image();
+  previewImages.set(src, image);
+  image.onerror = () => previewImages.delete(src);
+  image.src = src;
+}
 // Tapping a highlight title scrolls up to its postcard and opens it;
 // Pasar Malam instead switches the venue figure to evening mode.
 function summaryJump(item) {
@@ -373,6 +381,8 @@ function popCracker(e) {
             :class="{ open: i === pcIndex }"
             role="tab"
             :aria-selected="i === pcIndex"
+            @pointerenter="preparePostcard(s.src)"
+            @focus="preparePostcard(s.src)"
             @click="pcIndex = i; pcFlipped = false"
           >
             <span class="tab-pin" aria-hidden="true"></span>
@@ -384,9 +394,9 @@ function popCracker(e) {
             class="postcard"
             :class="{ flipped: pcFlipped }"
           >
-            <div class="postcard-inner">
+            <div :key="pcIndex" class="postcard-inner">
               <div class="postcard-face postcard-front" :aria-hidden="pcFlipped">
-                <img loading="lazy" decoding="async" fetchpriority="low" :src="stamps[pcIndex].src" :alt="stamps[pcIndex].alt" />
+                <img loading="lazy" decoding="async" :fetchpriority="pcIndex === 0 ? 'low' : 'auto'" :src="stamps[pcIndex].src" :alt="stamps[pcIndex].alt" />
                 <span class="postcard-tag">{{ stamps[pcIndex].label }}</span>
                 <span class="postcard-hint front-hint">Read details →</span>
               </div>
@@ -583,6 +593,7 @@ function popCracker(e) {
 .postcard-inner {
   display: grid;
   aspect-ratio: auto;
+  transition-duration: 320ms;
 }
 .postcard-face {
   grid-area: 1 / 1;

@@ -4,6 +4,7 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import data from "./app-shell.json";
 const { about: a, flagship_event: f, contact } = data;
 const menu = ref(false);
+const navigated = ref(false);
 const route = useRoute();
 const router = useRouter();
 const links = router.options.routes.filter(
@@ -12,6 +13,13 @@ const links = router.options.routes.filter(
 const trigger = ref(),
   nav = ref(),
   main = ref();
+// Start the existing lazy import on intent. Navigation still owns error handling.
+function preparePage(event) {
+  const anchor = event.target.closest("a");
+  if (!anchor || anchor.contains(event.relatedTarget) || navigator.connection?.saveData) return;
+  const target = router.options.routes.find((item) => item.path === anchor.pathname);
+  if (target && target.name !== route.name) target.component().catch(() => {});
+}
 function dismiss(event) {
   if (
     !nav.value.contains(event.target) &&
@@ -44,6 +52,7 @@ function openMenu() {
 watch(
   () => route.path,
   () => {
+    navigated.value = true;
     menu.value = false;
     dialog.value?.close();
     nextTick(() => {
@@ -184,7 +193,12 @@ const totalLabel = computed(() =>
   <a href="#content" class="skip" @click.prevent="main.focus()"
     >Skip to content</a
   >
-  <header class="dock" @keydown.esc="close">
+  <header
+    class="dock"
+    @keydown.esc="close"
+    @pointerover="preparePage"
+    @focusin="preparePage"
+  >
     <div class="wrap row">
       <RouterLink class="brand" to="/" @click="menu = false"
         ><svg
@@ -245,11 +259,11 @@ const totalLabel = computed(() =>
   </header>
 
   <main id="content" ref="main" tabindex="-1">
-    <RouterView v-slot="{ Component }"
-      ><Transition name="turn"
-        ><div :key="route.path" class="sheet">
-          <component :is="Component" @show="show" /></div></Transition
-    ></RouterView>
+    <RouterView v-slot="{ Component }">
+      <div :key="route.path" class="sheet" :class="{ navigated }">
+        <component :is="Component" @show="show" />
+      </div>
+    </RouterView>
   </main>
   <footer class="dark">
     <div class="wrap">
