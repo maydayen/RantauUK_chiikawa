@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import PostcardScene from "./PostcardScene.vue";
 import PostcardStamp from "./PostcardStamp.vue";
 import data from "../contents.json";
@@ -7,8 +7,57 @@ const a = data.about;
 const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
 const page = ref(0);
 const papers = ref();
+const card = ref();
+const entered = ref(false);
+const visible = ref(false);
+let observer;
+let slide;
+let start;
+onMounted(() => {
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      visible.value = entry.isIntersecting;
+      if (visible.value) entered.value = true;
+    },
+    { threshold: 0.12 },
+  );
+  observer.observe(papers.value);
+});
+onUnmounted(() => {
+  observer.disconnect();
+  slide?.cancel();
+});
+
+function beginSwipe(event) {
+  start = event.touches.length === 1 ? event.touches[0] : null;
+}
+function cancelSwipe() {
+  start = null;
+}
+function endSwipe(event) {
+  if (!start) return;
+  const dx = event.changedTouches[0].clientX - start.clientX;
+  const dy = event.changedTouches[0].clientY - start.clientY;
+  cancelSwipe();
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6)
+    turn(dx < 0 ? 1 : -1);
+}
+
 const number = (n) => String(n).padStart(2, "0");
 function turn(step) {
+  slide?.cancel();
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    slide = card.value.animate(
+      [
+        {
+          transform: `translate(${step * 4}%, 9px) rotate(${step * 1.8}deg)`,
+          opacity: 0.65,
+        },
+        { transform: "translate(0,0) rotate(0)", opacity: 1 },
+      ],
+      { duration: 340, easing: "cubic-bezier(.19,.76,.23,1)" },
+    );
+  }
   page.value = (page.value + step + titles.length) % titles.length;
   // On short screens the controls can sit a full screen below the artwork.
   const top = papers.value.getBoundingClientRect().top;
@@ -27,11 +76,18 @@ function turn(step) {
     @keydown.left.prevent="turn(-1)"
     @keydown.right.prevent="turn(1)"
   >
-    <div ref="papers" class="papers">
-      <div class="postcard">
-        <PostcardScene :key="page" :page="page" class="art" />
+    <div
+      ref="papers"
+      class="papers"
+      :class="{ entered, paused: !visible }"
+      @touchstart.passive="beginSwipe"
+      @touchend.passive="endSwipe"
+      @touchcancel="cancelSwipe"
+    >
+      <div class="postcard" ref="card">
+        <PostcardScene :page="page" :visible="visible" class="art" />
         <div class="writing">
-          <div class="postal" aria-hidden="true">
+          <div :key="page" class="postal" aria-hidden="true">
             <svg
               viewBox="0 0 160 80"
               fill="none"
@@ -329,6 +385,68 @@ output span {
   }
   .pager {
     margin-top: 24px;
+  }
+}
+.papers {
+  touch-action: pan-y pinch-zoom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entered:before,
+  .entered:after {
+    animation: spread 0.52s ease-out backwards;
+  }
+  .entered:after {
+    animation-delay: 0.07s;
+  }
+  .entered .postcard {
+    animation: emerge 0.55s cubic-bezier(0.22, 0.8, 0.23, 1) backwards;
+  }
+  .entered .postal > svg {
+    animation: ink 0.28s 0.32s backwards;
+    transform-origin: 40% 50%;
+  }
+  .entered .postal span {
+    animation: stamp 0.26s 0.13s backwards;
+  }
+  .pager button {
+    transition:
+      transform 0.16s ease-out,
+      background-color 0.18s;
+  }
+  .pager button:active {
+    transform: scale(0.92);
+  }
+  .paused .postal > svg,
+  .paused .postal span,
+  .paused .postcard {
+    animation-play-state: paused;
+  }
+  @keyframes spread {
+    from {
+      transform: translateY(22px) rotate(0);
+    }
+  }
+  @keyframes emerge {
+    from {
+      transform: translateY(44px) rotate(-1deg);
+      opacity: 0.5;
+    }
+  }
+  @keyframes stamp {
+    from {
+      transform: translateY(-7px) rotate(12deg) scale(1.08);
+      opacity: 0.3;
+    }
+  }
+  @keyframes ink {
+    from {
+      opacity: 0;
+      transform: rotate(-10deg) scale(1.22);
+    }
+    60% {
+      opacity: 1;
+      transform: rotate(-5deg) scale(0.96);
+    }
   }
 }
 </style>

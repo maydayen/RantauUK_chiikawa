@@ -11,7 +11,7 @@ defineEmits(["read"]);
     @click="$emit('read')"
   >
     <span class="mail" aria-hidden="true"
-      ><span class="flap"></span
+      ><span class="note"></span><span class="flap"></span
       ><span class="wax"
         ><svg viewBox="-25 -25 50 50" width="22" height="22">
           <g v-for="n in 5" :key="n" :transform="'rotate(' + n * 72 + ')'">
@@ -98,6 +98,37 @@ defineEmits(["read"]);
   }
   .letter:hover .mail {
     transform: rotate(0deg) translateY(-2px);
+  }
+}
+.note {
+  position: absolute;
+  inset: 7px 8px 4px;
+  background: repeating-linear-gradient(#fff8da 0 6px, #dab996 6px 7px);
+  border: 2px solid #fff8da;
+  box-shadow: 0 1px 4px #522f1522;
+}
+.mail:before {
+  z-index: 1;
+}
+.flap {
+  z-index: 2;
+  backface-visibility: hidden;
+}
+.wax {
+  z-index: 3;
+}
+.opened .note {
+  transform: translateY(-17px) rotate(4deg);
+}
+.opened .wax {
+  transform: translateY(8px) scale(0.83);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .note {
+    transition: transform 0.35s 0.14s ease-out;
+  }
+  .wax {
+    transition: transform 0.23s;
   }
 }
 </style>

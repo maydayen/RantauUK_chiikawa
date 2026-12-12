@@ -1,7 +1,36 @@
 <script setup>
-import { ref } from "vue";
-defineProps({ page: Number });
+import { ref, watch } from "vue";
+const props = defineProps({ page: Number, visible: Boolean });
 const selected = ref(false);
+const hours = ref(0);
+const minutes = ref(0);
+const london = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+watch(
+  () => props.page,
+  () => (selected.value = false),
+);
+watch(
+  () => props.visible && props.page === 1,
+  (running, _, onCleanup) => {
+    if (!running) return;
+    let timer;
+    function update() {
+      const now = new Date();
+      const [h, m] = london.format(now).split(":").map(Number);
+      hours.value = 30 * (h % 12) + m / 2;
+      minutes.value = m * 6;
+      timer = setTimeout(update, 60000 - (now.getTime() % 60000));
+    }
+    update();
+    onCleanup(() => clearTimeout(timer));
+  },
+  { immediate: true },
+);
 const labels = [
   "A timber rumah kampung among paddy fields and coconut palms",
   "Petronas Twin Towers and Big Ben across a river at dusk",
@@ -19,10 +48,12 @@ const skies = [
   <button
     type="button"
     :aria-pressed="selected"
+    :class="{ visible }"
     :aria-label="'Highlight illustration — ' + labels[page]"
     @click="selected = !selected"
   >
     <svg
+      :key="page"
       viewBox="0 0 400 410"
       aria-hidden="true"
       stroke-linecap="round"
@@ -206,10 +237,23 @@ const skies = [
         <use href="#coconut" transform="translate(346 240) scale(.61)" />
         <use href="#coconut" transform="translate(315 248) scale(.4)" />
         <use href="#cottage" transform="translate(134 276)" />
-        <use
-          href="#coconut"
-          transform="translate(36 318) rotate(7) scale(1.1)"
-        />
+        <g
+          v-for="x in [148, 212]"
+          :key="x"
+          :transform="'translate(' + x + ' 216)'"
+        >
+          <path
+            class="curtain"
+            fill="#fff0b5"
+            d="M0 0H8Q2 7 6 17L0 16ZM17 0H10Q15 7 12 17L17 16Z"
+          />
+        </g>
+        <g class="palm">
+          <use
+            href="#coconut"
+            transform="translate(36 318) rotate(7) scale(1.1)"
+          />
+        </g>
         <g
           v-for="n in 24"
           :key="n"
@@ -282,7 +326,17 @@ const skies = [
           />
           <circle cx="303" cy="177" r="26" fill="#ffe8ac" />
           <path
-            d="M290 167L303 177L314 162M302 155V158M302 196V199M282 177H285M320 177H323"
+            d="M303 177v-13"
+            :transform="'rotate(' + hours + ' 303 177)'"
+            stroke-width="4"
+          />
+          <path
+            d="M303 177v-19"
+            :transform="'rotate(' + minutes + ' 303 177)'"
+          />
+          <circle cx="303" cy="177" r="2" />
+          <path
+            d="M302 155V158M302 196V199M282 177H285M320 177H323"
             fill="none"
           />
           <path
@@ -313,27 +367,29 @@ const skies = [
         />
         <path d="M0 298H400" stroke="#e2ae67" stroke-width="4" />
         <g transform="translate(153 249)">
-          <path d="M0 42V6Q0 0 8 0H75Q83 0 84 9V42Z" fill="#cc3a2e" />
-          <path
-            v-for="i in 5"
-            :key="i"
-            :d="
-              'M' +
-              (i * 15 - 10) +
-              ' 7h10v10h-10ZM' +
-              (i * 15 - 10) +
-              ' 24h10v10h-10Z'
-            "
-            fill="#ffdda1"
-          />
-          <circle
-            v-for="x in [16, 67]"
-            :key="x"
-            :cx="x"
-            cy="42"
-            r="7"
-            fill="#202438"
-          />
+          <g class="bus">
+            <path d="M0 42V6Q0 0 8 0H75Q83 0 84 9V42Z" fill="#cc3a2e" />
+            <path
+              v-for="i in 5"
+              :key="i"
+              :d="
+                'M' +
+                (i * 15 - 10) +
+                ' 7h10v10h-10ZM' +
+                (i * 15 - 10) +
+                ' 24h10v10h-10Z'
+              "
+              fill="#ffdda1"
+            />
+            <circle
+              v-for="x in [16, 67]"
+              :key="x"
+              :cx="x"
+              cy="42"
+              r="7"
+              fill="#202438"
+            />
+          </g>
         </g>
       </g>
       <!-- Granite pinnacles and layers of montane forest -->
@@ -362,16 +418,20 @@ const skies = [
           d="M0 216Q72 227 145 259L231 232L248 240L400 187V350H0Z"
           fill="#567e8b"
         />
-        <use
-          href="#haze"
-          transform="translate(-32 215) scale(1.5 .62)"
-          opacity=".72"
-        />
-        <use
-          href="#haze"
-          transform="translate(178 245) scale(1.4 .57)"
-          opacity=".84"
-        />
+        <g class="mist">
+          <use
+            href="#haze"
+            transform="translate(-32 215) scale(1.5 .62)"
+            opacity=".72"
+          />
+        </g>
+        <g class="mist far">
+          <use
+            href="#haze"
+            transform="translate(178 245) scale(1.4 .57)"
+            opacity=".84"
+          />
+        </g>
         <path
           d="M0 234L41 225L87 249L129 251L220 296L291 267L329 271L400 243V355H0Z"
           fill="#29666d"
@@ -444,39 +504,42 @@ const skies = [
           fill="none"
           stroke-width="2"
         />
-        <g
-          transform="translate(206 115) rotate(-13)"
-          stroke="#ffe198"
-          stroke-width="3"
-        >
-          <path
-            d="M-156 22Q0-174 156 22Q79-9 0 51Q-79-9-156 22ZM-99 32Q0 105 99 32Q0 202-99 32Z"
-            fill="#a32231"
-          />
-          <path
-            d="M-127 8Q0-130 127 8Q54-4 0 39Q-54-4-127 8ZM-69 64Q0 103 69 64Q0 146-69 64Z"
-            fill="#143e4d"
-          />
-          <path
-            d="M0-98V119M-158 21Q0-25 158 21M-79-46Q0-83 79-46"
-            fill="none"
-          />
-          <g v-for="s in [-1, 1]" :key="s" :transform="'scale(' + s + ' 1)'">
+        <g class="kite">
+          <g
+            transform="translate(206 115) rotate(-13)"
+            stroke="#ffe198"
+            stroke-width="3"
+          >
             <path
-              d="M15 15C121-7 22-65 36-18C46-2 64-25 43-23M50-35Q73-36 86-12Q58-12 50-35"
-              fill="#00857a"
+              d="M-156 22Q0-174 156 22Q79-9 0 51Q-79-9-156 22ZM-99 32Q0 105 99 32Q0 202-99 32Z"
+              fill="#a32231"
             />
-            <path d="M-3 88Q17 74 39 83Q14 99-3 88" fill="#cf4436" />
             <path
-              d="M148 24Q152 54 176 59Q155 58 146 44L151 68Q135 41 148 24"
-              fill="#bf3329"
-              stroke-width="1"
+              d="M-127 8Q0-130 127 8Q54-4 0 39Q-54-4-127 8ZM-69 64Q0 103 69 64Q0 146-69 64Z"
+              fill="#143e4d"
             />
+            <path
+              d="M0-98V119M-158 21Q0-25 158 21M-79-46Q0-83 79-46"
+              fill="none"
+            />
+            <g v-for="s in [-1, 1]" :key="s" :transform="'scale(' + s + ' 1)'">
+              <path
+                d="M15 15C121-7 22-65 36-18C46-2 64-25 43-23M50-35Q73-36 86-12Q58-12 50-35"
+                fill="#00857a"
+              />
+              <path d="M-3 88Q17 74 39 83Q14 99-3 88" fill="#cf4436" />
+              <path
+                class="tail"
+                d="M148 24Q152 54 176 59Q155 58 146 44L151 68Q135 41 148 24"
+                fill="#bf3329"
+                stroke-width="1"
+              />
+            </g>
+            <g v-for="n in 8" :key="n" :transform="'rotate(' + n * 45 + ')'">
+              <path d="M0 0Q-19-15 0-38Q19-15 0 0Z" fill="#ea5628" />
+            </g>
+            <circle r="10" fill="#ffcf46" />
           </g>
-          <g v-for="n in 8" :key="n" :transform="'rotate(' + n * 45 + ')'">
-            <path d="M0 0Q-19-15 0-38Q19-15 0 0Z" fill="#ea5628" />
-          </g>
-          <circle r="10" fill="#ffcf46" />
         </g>
       </g>
       <!-- Foreground botanical cutouts -->
@@ -529,5 +592,92 @@ button:after {
 }
 button:is(:hover, :focus-visible, [aria-pressed="true"]) svg {
   filter: saturate(1.15) brightness(1.045);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visible .palm {
+    transform-origin: 36px 318px;
+    animation: breeze 4s ease-in-out;
+  }
+  .visible .curtain {
+    transform-origin: 9px 0;
+    animation: breeze 2.1s ease-in-out 2;
+  }
+  .visible .mist {
+    animation: drift 4.5s ease-in-out;
+  }
+  .visible .far {
+    animation-direction: reverse;
+    animation-duration: 3.7s;
+  }
+  .visible .kite {
+    transform-origin: 218px 150px;
+    animation: soar 4s ease-in-out;
+  }
+  .visible .tail {
+    transform-origin: 148px 24px;
+    animation: ripple 1.8s ease-in-out 2;
+  }
+  .visible .bus {
+    animation: cross 3s ease-out;
+  }
+  button[aria-pressed="true"] :is(.kite, .bus, .mist, .curtain, .palm) {
+    animation: none;
+  }
+  .kite,
+  .bus,
+  .mist,
+  .curtain,
+  .palm {
+    transition: transform 0.6s ease-out;
+  }
+  button[aria-pressed="true"] .kite {
+    transform: rotate(5deg) translateY(-6px);
+  }
+  button[aria-pressed="true"] .mist {
+    transform: translateX(-23px);
+  }
+  button[aria-pressed="true"] .far {
+    transform: translateX(29px);
+  }
+  button[aria-pressed="true"] .bus {
+    transform: translateX(56px);
+  }
+  button[aria-pressed="true"] .curtain {
+    transform: skewX(10deg);
+  }
+  button[aria-pressed="true"] .palm {
+    transform: rotate(2deg);
+  }
+  @keyframes breeze {
+    30% {
+      transform: rotate(2deg);
+    }
+    70% {
+      transform: rotate(-1.5deg);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateX(-30px);
+    }
+  }
+  @keyframes soar {
+    35% {
+      transform: translateY(-7px) rotate(3deg);
+    }
+    75% {
+      transform: rotate(-2deg);
+    }
+  }
+  @keyframes ripple {
+    50% {
+      transform: rotate(14deg);
+    }
+  }
+  @keyframes cross {
+    from {
+      transform: translateX(-92px);
+    }
+  }
 }
 </style>
