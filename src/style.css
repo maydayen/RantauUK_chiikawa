@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+body {
+  margin: 0;
+}
+
 :root {
   --ink: #102e47;
   --paper: #fff9ed;
@@ -80,6 +84,11 @@ nav,
 .row {
   height: 82px;
   justify-content: space-between;
+}
+
+.brand,
+.dock .btn {
+  text-decoration: none;
 }
 
 .brand {
@@ -681,6 +690,7 @@ main {
 }
 
 .dock .row {
+  box-sizing: border-box;
   height: 68px;
   width: 100%;
   gap: 10px;
@@ -760,6 +770,11 @@ main {
   }
 
   .dock .burger {
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
     display: grid;
     place-items: center;
     width: 42px;

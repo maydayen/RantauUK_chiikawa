@@ -24,11 +24,14 @@ defineEmits(["read"]);
           <circle r="4" fill="#96271a" />
           <circle cx="11" cy="-11" r="3" fill="#ffdb8a" /></svg></span
     ></span>
-    <span>{{ opened ? "Read letter" : "Open letter" }} ↓</span>
+    <span>Explore Rantau UK <span aria-hidden="true">↓</span></span>
   </button>
 </template>
 <style scoped>
 .letter {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
   grid-column: 1/-1;
   justify-self: center;
   display: flex;
@@ -37,7 +40,22 @@ defineEmits(["read"]);
   margin: 18px 0 0;
   padding: 5px 10px;
   color: #18473f;
-  font: bold 15px Georgia;
+  font: bold 15px/1.4 Arial, sans-serif;
+}
+@media (max-width: 510px) {
+  .letter {
+    gap: 10px;
+    padding-inline: 0;
+    font-size: 14px;
+  }
+  .letter .mail {
+    width: 60px;
+    height: 40px;
+  }
+}
+.letter:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
 }
 .letter:hover,
 .letter:focus-visible {
@@ -95,6 +113,9 @@ defineEmits(["read"]);
   .flap,
   .mail {
     transition: transform 0.32s ease-out;
+  }
+  .letter:not(.opened):is(:hover, :focus-visible) .flap {
+    transform: perspective(180px) rotateX(42deg);
   }
   .letter:hover .mail {
     transform: rotate(0deg) translateY(-2px);
