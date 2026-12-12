@@ -903,3 +903,679 @@ html {
     font-size: 22px;
   }
 }
+
+
+/* ===== Festival Rantau 2027 (restored) ===== */
+
+.ticket-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 880px;
+  margin: 24px auto 0;
+}
+
+.lino-ticket {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  width: 100%;
+  text-align: left;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 6px, rgba(11, 16, 51, 0.045) 6px 7px),
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(11, 16, 51, 0.04) 9px 10px),
+    #f6f2e9;
+  color: #14161f;
+  border: 2.5px solid #14161f;
+  border-radius: 14px;
+  position: relative;
+  box-shadow: 0 6px 16px rgba(11, 16, 51, 0.35);
+  overflow: hidden;
+}
+/* Semi-circular side notches at the perforation line */
+.lino-ticket::before,
+
+.lino-ticket::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2.5px solid #14161f;
+  right: 141px;
+  z-index: 2;
+}
+
+.lino-ticket::before {
+  top: -11px;
+}
+
+.lino-ticket::after {
+  bottom: -11px;
+}
+/* Distressed black header bar */
+
+.lino-ticket:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(11, 16, 51, 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+
+.lino-ticket {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+}
+@media (max-width: 640px) {
+
+.lino-ticket {
+    grid-template-columns: 1fr 110px;
+  }
+  .lino-ticket::before,
+
+.lino-ticket::after {
+    right: 101px;
+  }
+}
+
+
+.cracker-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cracker {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.cracker i {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 9px 2px var(--c), 0 0 20px 4px rgba(255,255,255,0.25);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(0);
+  animation: spark-fly 1.7s cubic-bezier(0.17, 0.6, 0.4, 1) forwards;
+  animation-delay: var(--delay);
+}
+/* Burst shape variations */
+
+.cracker.pinwheel i {
+  border-radius: 40% 60%;
+}
+
+.cracker.pinwheel i:nth-child(odd) {
+  animation-name: spark-fly-long;
+}
+
+.cracker.ring i {
+  --d: 85px;
+}
+
+.cracker.star i:nth-child(even) {
+  animation-name: spark-fly-long;
+}
+@keyframes spark-fly {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(0.5);
+  }
+}
+/* Long rays for star/pinwheel patterns */
+@keyframes spark-fly-long {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-1.6 * var(--d))) scale(0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Fireworks are a core interactive feature: keep the layer visible
+     even when the OS reduces motion, or clicking the hero looks dead. */
+}
+/* Festival scene images at the bottom of the navy hero */
+/* Festival postcards in a folder: labelled tabs ("pins") stick out of
+   the pocket at the top; click a tab to open that postcard inside the
+   folder. The open card flips in 3D to show its description. */
+
+.postcards {
+  padding: 34px 0 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+/* Tab pins along the top edge of the folder */
+
+.folder-tabs {
+  display: flex;
+  gap: 6px;
+  padding-left: 16px;
+}
+
+.folder-tab {
+  position: relative;
+  top: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #e7e2d4;
+  color: #14161f;
+  border: 1px solid rgba(11, 16, 51, 0.18);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  padding: 8px 14px;
+  font: bold 0.78rem/1 Georgia, serif;
+  letter-spacing: 0.3px;
+  z-index: 1;
+}
+
+.folder-tab:hover {
+  background: #efeadd;
+}
+/* The metal pin sticking up from each tab */
+
+.tab-pin {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, var(--gold) 60%, #8a6d00);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 -4px 0 -2px #5c4a00;
+}
+/* Open tab connects seamlessly to the pocket */
+
+.folder-tab.open {
+  background: #f4efe4;
+  z-index: 3;
+  padding-top: 10px;
+  margin-top: -2px;
+  cursor: default;
+}
+/* Folder pocket holding the postcard */
+
+.folder-pocket {
+  position: relative;
+  background:
+    linear-gradient(160deg, rgba(180, 24, 45, 0.06), transparent 55%),
+    #f4efe4;
+  border: 1px solid rgba(11, 16, 51, 0.18);
+  border-radius: 0 10px 10px 10px;
+  padding: 26px 26px 30px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+}
+/* The postcard inside the pocket, flipped in 3D to read the back */
+
+.postcard {
+  cursor: pointer;
+  perspective: 1400px;
+}
+
+.postcard-inner {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+
+.postcard.flipped .postcard-inner {
+  transform: rotateY(180deg);
+}
+
+.postcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fffdf8;
+  border: 1px solid rgba(11, 16, 51, 0.22);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+}
+
+.postcard-front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Native 16:9 art shown uncropped */
+  object-fit: fill;
+}
+
+.postcard-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(11, 16, 51, 0.72);
+  color: var(--gold);
+  font: bold 0.72rem/1.4 Georgia, serif;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.postcard-hint {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  background: rgba(11, 16, 51, 0.55);
+  color: #fff;
+  font-size: 0.66rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.postcard-back {
+  transform: rotateY(180deg);
+  padding: 22px 26px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #14161f;
+  /* Ruled lines fill the whole card back, like real postcard paper */
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 27px,
+      rgba(11, 16, 51, 0.14) 27px 28px
+    ) 0 22px / 100% 100% no-repeat,
+    radial-gradient(ellipse 120% 90% at 15% 10%, rgba(180, 24, 45, 0.04), transparent 60%),
+    #f4efe4;
+}
+
+.postcard-back h4 {
+  margin: 0;
+  font: bold 1.2rem/1.2 Georgia, serif;
+  letter-spacing: -0.01em;
+}
+/* The message paragraph writes onto the ruled lines: line-height matches
+   the 28px ruling so every line of text sits exactly on a line. */
+
+.postcard-back .postcard-message {
+  margin: 4px 0 0;
+  font-size: 0.88rem;
+  line-height: 28px;
+}
+
+.postcard-back p {
+  margin: 0;
+}
+
+.postcard-meta {
+  margin-top: auto !important;
+  font-style: italic;
+  font-size: 0.72rem !important;
+  color: #5c6270;
+}
+
+.postcard-back .postcard-hint {
+  position: static;
+  align-self: flex-start;
+  border-top: 1px solid rgba(11, 16, 51, 0.12);
+  padding-top: 8px;
+  border-radius: 0;
+  background: none;
+  color: #8a8f9c;
+}
+@media (max-width: 640px) {
+
+.folder-tabs {
+    flex-wrap: wrap;
+    padding-left: 8px;
+    gap: 5px;
+  }
+
+.folder-pocket {
+    padding: 14px 14px 18px;
+  }
+
+.postcard-back {
+    padding: 16px;
+    font-size: 0.85rem;
+  }
+}
+
+.artwork-card {
+  margin: 0;
+  background: rgba(11, 16, 51, 0.4);
+  border-radius: 16px;
+  border: 1px solid rgba(245, 196, 0, 0.25);
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.artwork-wrapper {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.artwork-wrapper:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.artwork-wrapper.zoomed {
+  cursor: zoom-out;
+}
+/* Zoom scales a wrapper around both stacked paintings so they zoom together */
+
+.artwork-stack {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--zoom-origin, 50% 50%);
+  transition: transform 0.5s ease;
+}
+
+.artwork-wrapper.zoomed .artwork-stack {
+  transform: scale(4);
+}
+
+.venue-artwork {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition:
+    filter 0.8s ease,
+    transform 0.5s ease,
+    opacity 0.8s ease;
+}
+/* Cross-fade stack: night painting sits on top and fades in/out */
+
+.venue-artwork.base {
+  position: absolute;
+  inset: 0;
+}
+
+.venue-artwork.night {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.artwork-card.night-mode .venue-artwork.base {
+  opacity: 0;
+}
+
+.artwork-card.night-mode .venue-artwork.night {
+  opacity: 1;
+}
+
+.artwork-wrapper:hover:not(.zoomed) .artwork-stack {
+  transform: scale(1.04);
+}
+@media (prefers-reduced-motion: reduce) {
+  .artwork-wrapper.zoomed .artwork-stack,
+
+.artwork-wrapper:hover:not(.zoomed) .artwork-stack {
+    transition: none;
+  }
+}
+
+.night-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 60% 30%, rgba(20, 24, 70, 0.55), rgba(11, 16, 51, 0.75));
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.artwork-card.night-mode .night-overlay {
+  opacity: 1;
+}
+
+.night-overlay {
+  display: none;
+}
+
+.venue-artwork {
+  cursor: zoom-in;
+}
+
+.zoom-hint {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(11, 16, 51, 0.85);
+  color: #fff;
+  border: 1px solid #f5c40088;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.zone-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+.zone-markers.hidden {
+  opacity: 0;
+}
+
+.marker-pin {
+  position: absolute;
+  background: rgba(11, 16, 51, 0.78);
+  color: #fff;
+  border: 1px solid rgba(245, 196, 0, 0.85);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(3px);
+  animation: floatPin 3s ease-in-out infinite alternate;
+}
+/* Pin positions matched to the current paintings */
+.pin-jalan-makan { top: 42%; left: 3%; }
+.pin-main-stage { top: 17%; left: 42%; }
+.pin-kids-zone { top: 54%; left: 24%; }
+.pin-talks { top: 40%; right: 1%; }
+.pin-pasar-malam { top: 46%; left: 4%; border-color: rgba(245, 196, 0, 0.85); background: rgba(180, 24, 45, 0.7); }
+.pin-concert { top: 17%; left: 42%; border-color: rgba(245, 196, 0, 0.85); }
+.pin-lights { top: 60%; left: 32%; border-color: rgba(245, 196, 0, 0.85); background: rgba(180, 24, 45, 0.65); }
+.pin-lantern { bottom: 10%; right: 4%; border-color: rgba(245, 196, 0, 0.85); }
+@keyframes floatPin {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marker-pin {
+    animation: none;
+  }
+}
+@media (max-width: 1000px) {
+  .marker-pin {
+    font-size: 0.65rem;
+    padding: 4px 9px;
+  }
+}
+@media (max-width: 760px) {
+  .pin-talks,
+  .pin-lights {
+    display: none;
+  }
+}
+
+.artwork-footer {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: rgba(7, 10, 36, 0.8);
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.mode-toggle button {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 4px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.mode-toggle button.active {
+  background: #f5c400;
+  color: #0b1033;
+}
+
+.artwork-footer {
+  flex-direction: column;
+  align-items: flex-start;
+}
+@media (max-width: 640px) {
+  .artwork-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.decor-divider {
+  height: 18px;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="18" fill="none"><path d="M9 3 15 9 9 15 3 9Z" stroke="%23B4182D" stroke-opacity="0.06"/><path d="M27 3 33 9 27 15 21 9Z" stroke="%23F5C400" stroke-opacity="0.06"/></svg>');
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+#festival .decor-divider {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="18" fill="none"><path d="M9 3 15 9 9 15 3 9Z" stroke="%23F5C400" stroke-opacity="0.08"/><path d="M27 3 33 9 27 15 21 9Z" stroke="%23B4182D" stroke-opacity="0.07"/></svg>');
+}
+/* ===== Folder + programme row (beside-folder layout) ===== */
+.folder-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 28px;
+  align-items: start;
+  margin-top: 34px;
+}
+@media (max-width: 960px) {
+  .folder-row {
+    grid-template-columns: 1fr;
+  }
+}
+.folder-row .postcards {
+  padding: 34px 0 16px;
+  max-width: none;
+  margin: 0;
+}
+.beside-folder {
+  max-width: none;
+  margin-top: 0;
+  padding-top: 6px;
+}
+
+/* ===== Voices from the networks (testimonials under tickets) ===== */
+.ticket-testimonials {
+  margin-top: 44px;
+  padding-top: 26px;
+  border-top: 1px dashed rgba(245, 196, 0, 0.35);
+}
+.ticket-testimonials blockquote {
+  margin: 0;
+  font: italic 1.02rem/1.6 Georgia, serif;
+  color: #d8dcef;
+}
+.ticket-testimonials cite {
+  display: block;
+  margin-top: 8px;
+  font: normal 0.8rem/1 Arial, sans-serif;
+  letter-spacing: 0.5px;
+  color: var(--gold);
+}
+
+/* Grand bursts: bigger sparks, halo ring, slower fade */
+.cracker.grand i {
+  box-shadow: 0 0 13px 3px var(--c), 0 0 26px 7px rgba(255, 255, 255, 0.35);
+  animation-duration: 2.6s;
+}
+.cracker.grand::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--c) 60%, transparent 75%);
+  animation: halo-pop 2.6s ease-out forwards;
+}
+@keyframes halo-pop {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  60% { opacity: 0.5; transform: scale(2.6); }
+  100% { opacity: 0; transform: scale(3.4); }
+}
+
+/* Day-switch buttons beside the folder: visible against the navy hero */
+.beside-folder .days button {
+  background: #f6f2e9;
+  color: #0b1033;
+  border: 1.5px solid #0b1033;
+  font-weight: bold;
+}
+.beside-folder .days button:hover {
+  background: #fffbe8;
+  border-color: #f5c400;
+}
+.beside-folder .days button[aria-pressed="true"] {
+  background: #f5c400;
+  color: #0b1033;
+  border-color: #f5c400;
+}
+
+/* Day / Pasar Malam toggle icons */
+.mode-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mode-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}

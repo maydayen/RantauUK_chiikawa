@@ -176,6 +176,7 @@ const commitmentMeta = [
     num: "01",
     tag: "42 associations · 7 UK chapters",
     stamp: "/stamps/connect.webp",
+    stampSm: "/stamps/connect-sm.webp",
     accent: "#5d2879",
     soft: "#f4ebf9",
     extra:
@@ -185,6 +186,7 @@ const commitmentMeta = [
     num: "02",
     tag: "Welfare helpline & Arrival Buddies",
     stamp: "/stamps/support.webp",
+    stampSm: "/stamps/support-sm.webp",
     accent: "#255d9e",
     soft: "#e9f1fb",
     extra:
@@ -194,6 +196,7 @@ const commitmentMeta = [
     num: "03",
     tag: "Festival Rantau & cultural nights",
     stamp: "/stamps/celebrate.webp",
+    stampSm: "/stamps/celebrate-sm.webp",
     accent: "#5c331c",
     soft: "#f5ede6",
     extra:
@@ -203,6 +206,7 @@ const commitmentMeta = [
     num: "04",
     tag: "Rantau Talks & career mentoring",
     stamp: "/stamps/give-back.webp",
+    stampSm: "/stamps/give-back-sm.webp",
     accent: "#a63620",
     soft: "#fbece8",
     extra:
@@ -343,8 +347,10 @@ const valueDetails = [
               >
                 <img
                   :src="commitmentMeta[idx]?.stamp"
-                  width="520"
-                  height="712"
+                  :srcset="`${commitmentMeta[idx]?.stampSm} 220w, ${commitmentMeta[idx]?.stamp} 340w`"
+                  sizes="(max-width: 760px) 185px, 310px"
+                  width="340"
+                  height="470"
                   loading="lazy"
                   decoding="async"
                   :alt="`${item.title} — Malaysia Truly Asia commemorative stamp`"
@@ -1189,9 +1195,9 @@ const valueDetails = [
 
 .value-media-word {
   display: block;
-  font-family: "Norwester", "Arial Narrow", Impact, sans-serif;
+  font-family: Georgia, serif;
   font-weight: 900;
-  -webkit-text-stroke: 0.028em currentColor;
+  -webkit-text-stroke: 0.024em currentColor;
   paint-order: stroke fill;
   font-size: clamp(32px, 3vw, 44px);
   line-height: 1.05;

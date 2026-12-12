@@ -1,5 +1,6 @@
 <script setup>
 import data from "../../contents.json";
+import HistoryBatik from "../HistoryBatik.vue";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 const f = data.flagship_event;
 const day = ref(0);
@@ -195,6 +196,7 @@ function pickSize() {
   return "small";
 }
 function popCracker(e) {
+  if (e.target.closest(".tickets")) return;
   const section = e.currentTarget;
   const r = section.getBoundingClientRect();
   const color = crackerColors[Math.floor(Math.random() * crackerColors.length)];
@@ -206,11 +208,11 @@ function popCracker(e) {
   const sparks = Array.from({ length: rays }, (_, i) => ({
     angle: (360 / rays) * i + Math.random() * 12,
     distance:
-      size === "grand" ? 110 + Math.random() * 130 : 60 + Math.random() * 70,
-    delay: Math.random() * (size === "grand" ? 0.2 : 0.12),
+      size === "grand" ? 170 + Math.random() * 190 : 100 + Math.random() * 110,
+    delay: Math.random() * (size === "grand" ? 0.3 : 0.18),
     size:
-      (size === "grand" ? 5 : 3) +
-      Math.random() * (size === "grand" ? 6 : 4),
+      (size === "grand" ? 7 : 5) +
+      Math.random() * (size === "grand" ? 9 : 6),
   }));
   const id = crackerId++;
   crackers.value.push({
@@ -225,11 +227,11 @@ function popCracker(e) {
   // Grand bursts linger longer before cleanup.
   setTimeout(() => {
     crackers.value = crackers.value.filter((c) => c.id !== id);
-  }, size === "grand" ? 2100 : 1400);
+  }, size === "grand" ? 3000 : 2100);
 }
 </script>
 <template>
-  <section id="festival" class="dark" @click="popCracker">
+  <div class="festival-page" @click="popCracker">
     <div class="cracker-layer" aria-hidden="true">
       <span
         v-for="c in crackers"
@@ -250,7 +252,8 @@ function popCracker(e) {
         ></i>
       </span>
     </div>
-  <div class="wrap">
+  <section id="festival" class="dark">
+    <div class="wrap">
       <small><i></i>{{ f.edition }} · {{ f.dates.display }}</small>
       <h1>{{ f.name }}</h1>
       <div class="split">
@@ -333,8 +336,20 @@ function popCracker(e) {
             <div class="artwork-footer">
               <p class="venue-meta">{{ f.venue }} · {{ f.hours }} · UK time ({{ f.dates.timezone }})</p>
               <div class="mode-toggle" role="group" aria-label="Scene toggle">
-                <button :class="{ active: !evening }" :aria-pressed="!evening" @click="setMode(false)">Day</button>
-                <button :class="{ active: evening }" :aria-pressed="evening" @click="setMode(true)">Pasar Malam</button>
+                <button :class="{ active: !evening }" :aria-pressed="!evening" @click="setMode(false)">
+                  <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.2" />
+                    <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" />
+                  </svg>
+                  Day
+                </button>
+                <button :class="{ active: evening }" :aria-pressed="evening" @click="setMode(true)">
+                  <svg class="mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.2 14.5A8.3 8.3 0 0 1 9.5 3.8a8.3 8.3 0 1 0 10.7 10.7Z" />
+                    <path d="M17 4l.6 1.9L19.5 6.5l-1.9.6L17 9l-.6-1.9L14.5 6.5l1.9-.6Z" />
+                  </svg>
+                  Pasar Malam
+                </button>
               </div>
             </div>
           </figure>
@@ -406,9 +421,10 @@ function popCracker(e) {
       </div>
     </div>
   </section>
-  <div class="wrap decor-divider" aria-hidden="true"></div>
-  
-  <div class="wrap tickets" id="tickets">
+  <section class="festival-backdrop">
+    <div class="wrap decor-divider" aria-hidden="true"></div>
+    <div class="wrap tickets" id="tickets">
+      <HistoryBatik />
     <h3>Festival tickets</h3>
     <div class="ticket-sheet">
       <button
@@ -516,15 +532,388 @@ function popCracker(e) {
         {{ cta.label }} →
       </button>
     </div>
-    <div class="ticket-testimonials">
-      <small><i></i>From the network</small>
-      <h2>Voices from the networks</h2>
-      <div class="split">
-        <blockquote v-for="t in data.optional_extras.testimonials" :key="t.name">
-          “{{ t.quote }}”<cite>{{ t.name }} · {{ t.context }}</cite>
-        </blockquote>
-      </div>
-    </div>
   </div>
   <div class="wrap decor-divider" aria-hidden="true"></div>
+  </section>
+  </div>
 </template>
+
+<style scoped>
+.festival-page {
+  position: relative;
+}
+
+.festival-page > .cracker-layer {
+  z-index: 4;
+}
+
+#festival {
+  position: relative;
+  overflow: clip;
+  margin-top: -120px;
+  padding-top: calc(120px + 64px);
+  background: #0d1d31;
+}
+
+@media (max-width: 510px) {
+  .festival-page {
+  position: relative;
+}
+
+.festival-page > .cracker-layer {
+  z-index: 4;
+}
+
+#festival {
+    margin-top: -105px;
+    padding-top: calc(105px + 48px);
+  }
+}
+
+:global(body:has(#festival) .notice) {
+  color: #f8f0da;
+}
+
+#festival::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/festival-batik-dark.webp");
+  background-repeat: repeat;
+  background-size: 420px auto;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#festival > * {
+  position: relative;
+  z-index: 1;
+}
+
+#festival .line b {
+  color: var(--gold);
+}
+
+.festival-backdrop {
+  position: relative;
+  overflow: clip;
+  padding: 12px 0 36px;
+  background: #0d1d31;
+}
+
+.festival-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/festival-batik-dark.webp");
+  background-repeat: repeat;
+  background-size: 420px auto;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.festival-backdrop > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tickets {
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(60% 34% at 50% 0%, #fbf3dd, transparent 70%),
+    linear-gradient(180deg, #f8f0da, #f4ecd6 55%, #efe4c9 100%);
+  border: 1px solid rgba(16, 46, 71, 0.14);
+  border-radius: 26px;
+  padding: clamp(28px, 4vw, 48px);
+  margin-bottom: 72px;
+  box-shadow: 0 18px 44px rgba(16, 46, 71, 0.18);
+}
+
+.tickets > :not(.corak) {
+  position: relative;
+  z-index: 1;
+}
+
+.tickets h3 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 3.2vw, 38px);
+  color: var(--ink);
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.ticket-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.lino-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px 1fr 122px;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  background: #fdf6e6;
+  border: 1.5px solid #142840;
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(16, 46, 71, 0.08);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.lino-ticket:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(16, 46, 71, 0.14);
+  border-color: var(--red);
+  color: var(--ink);
+}
+
+.lino-ticket:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* Left vertical header strip */
+.t-header {
+  grid-column: 1;
+  grid-row: 1;
+  background: var(--ink);
+  color: #fff8e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 4px;
+  font: 700 9px / 1 Arial, sans-serif;
+  letter-spacing: 1.8px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.lino-ticket:nth-child(2n) .t-header {
+  background: #8e1e24;
+}
+
+.t-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+  flex-shrink: 0;
+  transform: rotate(90deg);
+}
+
+/* Main ticket body */
+.t-body {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.t-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.t-lines b {
+  font: 800 15px / 1.2 Arial, sans-serif;
+  letter-spacing: 0.8px;
+  color: var(--ink);
+  margin: 0;
+}
+
+.t-lines i {
+  width: auto;
+  height: auto;
+  background: none;
+  white-space: nowrap;
+  font: 600 11px / 1.3 Arial, sans-serif;
+  font-style: normal;
+  letter-spacing: 1.1px;
+  color: var(--red);
+}
+
+.t-bottom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.t-art {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  color: #14161f;
+}
+
+.stamp-text {
+  font: 700 7.2px / 1 Arial, sans-serif;
+  letter-spacing: 1.2px;
+  fill: #14161f;
+}
+
+.t-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.t-boxes span {
+  display: block;
+  padding: 5px 8px;
+  border: 1px solid rgba(16, 46, 71, 0.28);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.65);
+  font: 700 10px / 1.2 Arial, sans-serif;
+  letter-spacing: 0.8px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right tear-off stub */
+.t-stub {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+  background: #f5e6c4;
+  border-left: 2px dashed rgba(16, 46, 71, 0.35);
+  text-align: center;
+}
+
+.t-stub::before,
+.t-stub::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fdf6e6;
+  border: 1.5px solid rgba(16, 46, 71, 0.25);
+}
+
+.t-stub::before {
+  top: -8px;
+}
+
+.t-stub::after {
+  bottom: -8px;
+}
+
+.t-stub-name {
+  font: 700 12px / 1.2 Georgia, serif;
+  color: var(--ink);
+  margin: 0;
+}
+
+.t-stub-price {
+  font: 800 clamp(22px, 2.2vw, 28px) / 1 Georgia, serif;
+  color: var(--red);
+  margin: 2px 0 4px;
+}
+
+.t-barcode {
+  display: block;
+  width: 74px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    #102e47 0 2px,
+    transparent 2px 4px,
+    #102e47 4px 7px,
+    transparent 7px 9px,
+    #102e47 9px 10px,
+    transparent 10px 13px
+  );
+  opacity: 0.78;
+}
+
+.ticket-ctas {
+  margin-top: 28px;
+}
+
+.tickets .ticket-ctas .btn.gold {
+  width: auto;
+  justify-content: center;
+}
+
+@media (max-width: 960px) {
+  .ticket-sheet {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .lino-ticket {
+    grid-template-columns: 1fr;
+  }
+
+  .t-header {
+    grid-column: 1;
+    grid-row: 1;
+    writing-mode: horizontal-tb;
+    transform: none;
+    flex-direction: row;
+    padding: 9px 14px;
+  }
+
+  .t-icon {
+    transform: none;
+  }
+
+  .t-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .t-stub {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: space-between;
+    border-left: none;
+    border-top: 2px dashed rgba(16, 46, 71, 0.35);
+    padding: 12px 18px;
+  }
+
+  .t-stub::before,
+  .t-stub::after {
+    top: -8px;
+    bottom: auto;
+  }
+
+  .t-stub::before {
+    left: -8px;
+  }
+
+  .t-stub::after {
+    left: auto;
+    right: -8px;
+  }
+}
+</style>

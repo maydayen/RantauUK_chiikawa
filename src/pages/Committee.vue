@@ -161,7 +161,8 @@ function toggleFlip(idx) {
 .committee-page {
   position: relative;
   overflow: hidden;
-  padding: clamp(44px, 5vw, 72px) 0 clamp(60px, 6vw, 96px);
+  margin-top: -120px;
+  padding: calc(120px + clamp(28px, 4vw, 56px)) 0 clamp(60px, 6vw, 96px);
   background: linear-gradient(180deg, #fae9cb 0%, #f6e6c4 62%, #ebdeb4 100%);
 }
 
@@ -397,6 +398,11 @@ function toggleFlip(idx) {
 }
 
 @media (max-width: 560px) {
+  .committee-page {
+    margin-top: -105px;
+    padding-top: calc(105px + 28px);
+  }
+
   .stamps-grid {
     grid-template-columns: 1fr;
     justify-items: center;
