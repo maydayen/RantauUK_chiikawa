@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from "vue";
 import PostcardScene from "./PostcardScene.vue";
 import PostcardStamp from "./PostcardStamp.vue";
 import data from "../contents.json";
+defineProps({ opened: Boolean });
 const a = data.about;
 const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
 const page = ref(0);
@@ -70,6 +71,7 @@ function turn(step) {
 <template>
   <div
     class="deck"
+    tabindex="-1"
     role="region"
     aria-label="About Rantau UK postcards"
     aria-roledescription="carousel"
@@ -85,7 +87,8 @@ function turn(step) {
       @touchcancel="cancelSwipe"
     >
       <div class="postcard" ref="card">
-        <PostcardScene :page="page" :visible="visible" class="art" />
+        <PostcardScene v-if="opened" :page="page" :visible="visible" class="art" />
+        <div v-else class="art placeholder" aria-hidden="true"></div>
         <div class="writing">
           <div :key="page" class="postal" aria-hidden="true">
             <svg
@@ -126,7 +129,7 @@ function turn(step) {
                 :d="'M89 ' + (14 + n * 10) + ' q12 -7 24 0t24 0t24 0'"
               />
             </svg>
-            <span><PostcardStamp :page="page" /></span>
+            <span><PostcardStamp v-if="opened" :page="page" /></span>
           </div>
           <div class="messages">
             <div
@@ -173,6 +176,21 @@ function turn(step) {
 .deck {
   color: #183b38;
   min-width: 0;
+}
+.deck:focus-visible {
+  outline: 3px solid #123149;
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+/* Reserve the illustration's exact content box while the letter is sealed. */
+.placeholder {
+  box-sizing: border-box;
+  justify-self: center;
+}
+.placeholder::before {
+  content: "";
+  display: block;
+  aspect-ratio: 400 / 410;
 }
 .papers {
   position: relative;

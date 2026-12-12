@@ -17,9 +17,10 @@ function reveal() {
 function checkScroll() {
   if (window.scrollY > 0) reveal();
 }
-function readLetter() {
+async function readLetter() {
   reveal();
-  nextTick(() => paper.value.focus({ preventScroll: true }));
+  await nextTick();
+  paper.value.querySelector("[aria-roledescription=carousel]").focus({ preventScroll: true });
   paper.value.scrollIntoView({ block: "start" });
 }
 onMounted(() => {
@@ -83,13 +84,10 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
     <div
       id="letters"
       ref="paper"
-      tabindex="-1"
-      role="region"
-      :aria-label="a.name"
       :class="{ opened }"
       :inert="!opened"
     >
-      <PostcardDeck />
+      <PostcardDeck :opened="opened" />
     </div>
   </div>
 </template>
@@ -360,9 +358,6 @@ p {
 .links .btn {
   background: #ae3724;
   padding: 13px 16px;
-}
-#letters {
-  outline: none;
 }
 @media (max-width: 800px) {
   .intro {
