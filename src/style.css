@@ -367,7 +367,7 @@ select {
   width: 100%;
   margin-top: 8px;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1150px) {
   nav {
     display: none;
   }
@@ -476,4 +476,124 @@ header .btn[aria-current] {
 }
 main {
   min-height: 60vh;
+}
+:root {
+  --surface: white;
+  --pattern: #b77a1d;
+}
+:root[data-theme="dark"] {
+  --ink: #f8f5ed;
+  --paper: #0b1033;
+  --mint: #121d40;
+  --surface: #19264a;
+  --gold: #ffd166;
+  --red: #ff8276;
+  --pattern: var(--gold);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pattern);
+  opacity: 0.14;
+  mask: url(/batik.svg) repeat 0 0/105px;
+  pointer-events: none;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--paper) 5%, transparent 95%);
+  pointer-events: none;
+}
+[data-theme="dark"] .notice {
+  background: #242849;
+  color: var(--gold);
+}
+[data-theme="dark"] .dark {
+  background: #070c25;
+  color: var(--ink);
+}
+[data-theme="dark"] :is(article, .cards button, dialog, select) {
+  background: var(--surface);
+}
+[data-theme="dark"] article:nth-child(even) {
+  background: #283054;
+}
+[data-theme="dark"]
+  :is(
+    .btn,
+    .avatar,
+    [aria-pressed="true"],
+    .days button:hover,
+    .years button:hover
+  ) {
+  color: #0b1033;
+}
+[data-theme="dark"] small {
+  color: #73dfc1;
+}
+[data-theme="dark"] .dark small {
+  color: var(--gold);
+}
+[data-theme="dark"]
+  :is(
+    header,
+    details,
+    .line,
+    .years button,
+    .days button,
+    .cards button,
+    article
+  ) {
+  border-color: #536182;
+}
+[data-theme="dark"] .tickets {
+  background: var(--surface);
+}
+@media (max-width: 1150px) {
+  header .row .btn {
+    margin-left: 0;
+  }
+  header .theme {
+    margin-left: auto;
+  }
+}
+@media (max-width: 390px) {
+  header .row {
+    gap: 6px;
+    width: 95%;
+  }
+  .row .btn span {
+    display: none;
+  }
+  .row .brand {
+    font-size: 20px;
+  }
+  .row .btn {
+    padding: 8px 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root,
+  header,
+  .notice,
+  .dark,
+  .mint,
+  .cards button,
+  article,
+  .tickets,
+  .hero::before,
+  .avatar,
+  dialog {
+    transition:
+      background-color 0.4s,
+      color 0.4s;
+  }
 }

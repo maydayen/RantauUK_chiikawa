@@ -1,4 +1,5 @@
 <script setup>
+import ThemeToggle from "./ThemeToggle.vue";
 import { ref, computed, defineAsyncComponent } from "vue";
 import data from "../contents.json";
 const { about: a, flagship_event: f, contact } = data;
@@ -63,6 +64,7 @@ function show(title, person = null, selected = null) {
           >{{ name }}</a
         >
       </nav>
+      <ThemeToggle />
       <a
         class="btn"
         href="/join/"

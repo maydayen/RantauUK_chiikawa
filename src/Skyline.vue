@@ -11,11 +11,11 @@
         height="33"
         patternUnits="userSpaceOnUse"
       >
-        <path fill="#22415a" d="M3 28V9L8 2l5 7v19Z" />
+        <path class="lit" fill="#22415a" d="M3 28V9L8 2l5 7v19Z" />
       </pattern>
       <pattern id="steel" width="50" height="8" patternUnits="userSpaceOnUse">
         <rect width="50" height="8" fill="#437e8d" />
-        <path stroke="#cce4dc" stroke-width="3" d="M0 1H50" />
+        <path class="stripes" stroke="#cce4dc" stroke-width="3" d="M0 1H50" />
       </pattern>
       <g id="twin">
         <path
@@ -45,9 +45,29 @@
         <circle cx="35" cy="-39" r="7" fill="#ffcf46" />
       </g>
     </defs>
-    <circle cx="380" cy="275" r="247" fill="#b8dfdf" />
-    <circle cx="413" cy="194" r="109" fill="#ffc04c" />
+    <circle cx="380" cy="275" r="247" class="sky" fill="#b8dfdf" />
+    <circle cx="413" cy="194" r="109" fill="#ffc04c" class="sun" />
+    <g class="moon" fill="#ffdf92">
+      <path d="M460 61A50 50 0 1 0 492 144A55 55 0 0 1 460 61" />
+      <path
+        v-for="(point, i) in [
+          [205, 132],
+          [314, 70],
+          [394, 90],
+          [517, 107],
+          [271, 109],
+          [411, 167],
+          [475, 191],
+          [253, 155],
+          [384, 54],
+        ]"
+        :key="i"
+        :transform="'translate(' + point.join(' ') + ')'"
+        d="M0-7L2-2L6 0L2 2L0 7L-2 2L-6 0L-2-2Z"
+      />
+    </g>
     <path
+      class="cloud"
       fill="#fff9eb"
       d="M74 151h228q-4-18-40-17q-25-59-78-16q-40-12-49 20q-52-1-61 13M448 107h240q-26-19-66-17q-27-46-73-8q-56-6-60 14Z"
     />
@@ -95,7 +115,11 @@
       <path fill="#e7a64c" d="M0 394V189h65v205Z" />
       <path fill="#a35d32" d="M65 189l18-7v212H65Z" />
       <path d="M6 260h53v132H6Z" fill="url(#windows)" />
-      <path fill="#173550" d="M-6 190l21-46h35l20 46ZM10 134l22-77 23 77Z" />
+      <path
+        class="roof"
+        fill="#173550"
+        d="M-6 190l21-46h35l20 46ZM10 134l22-77 23 77Z"
+      />
       <path stroke="#19354e" stroke-width="3" d="M32 69V29" />
       <path
         d="M8 131h48v15H8ZM-4 190h74v64H-4Z"
@@ -127,7 +151,11 @@
         stroke-width="4"
       />
     </g>
-    <path fill="#6ab7c0" d="M60 408H692Q582 545 334 523Q134 516 60 408" />
+    <path
+      class="water"
+      fill="#6ab7c0"
+      d="M60 408H692Q582 545 334 523Q134 516 60 408"
+    />
     <path
       fill="#17485a"
       d="M47 393H696v82h-25q-74-90-149 0h-27q-74-90-149 0h-27q-74-90-149 0h-27q-54-74-96-45Z"
@@ -150,6 +178,7 @@
           width="23"
           height="25"
           rx="3"
+          class="lit"
           fill="#162e49"
         />
         <path
@@ -185,6 +214,55 @@
       <use href="#flower" transform="translate(104 401) scale(.9)" />
       <use href="#flower" transform="translate(193 453) scale(.55)" />
     </g>
+    <g transform="translate(101 125)">
+      <g class="perch">
+        <path
+          d="M-76 32Q-34 6 40 16"
+          fill="none"
+          stroke="#855237"
+          stroke-width="7"
+          stroke-linecap="round"
+        />
+        <path
+          fill="#21836d"
+          d="M-38 18Q-92 20-87-26Q-44-22-38 18M-47 23Q-76 56-98 38Q-70 10-47 23"
+        />
+      </g>
+      <g class="hornbill">
+        <path fill="#142838" d="M-11-12L-82 5L-71 22L9-4" />
+        <path fill="#fff5df" d="M-65 1L-54-2L-45 12L-56 16Z" />
+        <path
+          class="perch"
+          d="M-5 1V14M7 1V14"
+          stroke="#ee9844"
+          stroke-width="5"
+        />
+        <path
+          fill="#102336"
+          d="M-43-3Q-12-12-3-45C12-73 44-46 27-21Q20 30-43-3"
+        />
+        <path fill="#fff8e9" d="M-23 5Q3 9 24-15Q18 17-23 5" />
+        <path fill="#fdbe43" d="M26-44Q72-51 79-17Q62-31 23-27Z" />
+        <path fill="#ef522d" d="M18-45Q22-60 43-56Q55-54 61-64Q65-40 18-45" />
+        <circle cx="14" cy="-39" r="6" fill="#ffb447" />
+        <circle cx="15" cy="-39" r="3" />
+        <path
+          class="wing"
+          fill="#24455b"
+          d="M6-21Q-21-45-69-40L-56-31L-69-32L-55-22L-66-23Q-29 6 6-21"
+        />
+      </g>
+    </g>
+    <g class="lights" fill="#ffdc75">
+      <circle
+        v-for="n in 12"
+        :key="n"
+        :cx="n % 2 ? 75 + n * 10 : 680 - n * 10"
+        :cy="290 + n * 13"
+        r="3"
+        :style="{ animationDelay: -n * 0.37 + 's' }"
+      />
+    </g>
   </svg>
 </template>
 <style scoped>
@@ -196,6 +274,88 @@
   @keyframes spin {
     to {
       transform: rotate(360deg);
+    }
+  }
+}
+
+.moon,
+.perch,
+.lights {
+  opacity: 0;
+}
+.moon {
+  transform: translateY(75px);
+}
+.wing {
+  transform-origin: 6px -21px;
+  transform: rotate(35deg);
+}
+[data-theme="dark"] .sky {
+  fill: #263b74;
+}
+[data-theme="dark"] .cloud {
+  fill: #354c82;
+}
+[data-theme="dark"] .roof {
+  fill: #5582a1;
+}
+[data-theme="dark"] .water {
+  fill: #246086;
+}
+[data-theme="dark"] .lit {
+  fill: #ffd477;
+}
+[data-theme="dark"] .stripes {
+  stroke: #ffe4a6;
+}
+[data-theme="dark"] .sun {
+  opacity: 0;
+  transform: translateY(100px);
+}
+[data-theme="dark"] .moon,
+[data-theme="dark"] .perch,
+[data-theme="dark"] .lights {
+  opacity: 1;
+  transform: none;
+}
+[data-theme="dark"] .wing {
+  transform: rotate(-18deg) scale(0.64);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky,
+  .cloud,
+  .lit,
+  .roof,
+  .water,
+  .stripes,
+  .moon,
+  .sun,
+  .perch,
+  .lights,
+  .wing {
+    transition:
+      fill 0.4s,
+      stroke 0.4s,
+      opacity 0.4s,
+      transform 0.45s;
+  }
+  .lights circle {
+    animation: glow 3s infinite alternate;
+  }
+  .hornbill {
+    animation: glide 4s infinite alternate ease-in-out;
+  }
+  [data-theme="dark"] .hornbill {
+    animation: none;
+  }
+  @keyframes glide {
+    to {
+      transform: translate(15px, -11px);
+    }
+  }
+  @keyframes glow {
+    to {
+      opacity: 0.15;
     }
   }
 }
