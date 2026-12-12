@@ -45,7 +45,7 @@ function finish(e) {
       @keydown.left.prevent="change(-1)"
       @keydown.right.prevent="change(1)"
     >
-      <div class="envelope" aria-hidden="true"></div>
+      <div class="envelope" aria-hidden="true"><div class="flap"></div></div>
       <div
         class="card"
         :class="{ forward: direction === 1, backward: direction === -1 }"
@@ -132,21 +132,69 @@ function finish(e) {
 }
 .envelope {
   position: absolute;
-  inset: -18% 1% -6%;
+  --rise: clamp(68px, 11vh, 108px);
+  inset: 0 1% -5%;
   z-index: -3;
-  filter: drop-shadow(0 9px 10px #49291535);
+  background: url(/paper.svg), linear-gradient(160deg, #dcad71, #c89051);
+  box-shadow: 0 9px 16px #49291535;
+  border-radius: 5px;
 }
-.envelope:before,
-.envelope:after {
+.envelope::after {
   content: "";
   position: absolute;
-  inset: 0;
-  clip-path: polygon(0 25%, 49% 0, 51% 0, 100% 25%, 100% 100%, 0 100%);
-  background: url(/paper.svg), #ba864f;
+  inset: auto 0 0;
+  height: 9px;
+  background: repeating-linear-gradient(
+    -55deg,
+    #aa3b28 0 16px,
+    #fff0c8 16px 25px,
+    #214954 25px 41px,
+    #fff0c8 41px 50px
+  );
+  opacity: 0.85;
 }
-.envelope:after {
-  inset: 9px 10px 0;
-  background: linear-gradient(150deg, #f4cf92, #d3a365 48%, #b8814a);
+.flap {
+  position: absolute;
+  bottom: 95%;
+  width: 100%;
+  height: calc(var(--rise) + 5%);
+  transform-origin: center bottom;
+  clip-path: polygon(0 100%, 49% 0, 51% 0, 100% 100%);
+  background: url(/paper.svg), #ac723d;
+}
+.flap::before,
+.flap::after {
+  content: "";
+  position: absolute;
+  inset: 4px 14px 0;
+  clip-path: inherit;
+  background: url(/paper.svg), #f3d29d;
+}
+.flap::after {
+  inset: 13px 45px 0;
+  clip-path: polygon(
+    0 100%,
+    49% 0,
+    51% 0,
+    100% 100%,
+    93% 100%,
+    51% 14%,
+    49% 14%,
+    7% 100%
+  );
+  background:
+    url(/paper.svg),
+    repeating-linear-gradient(
+      -55deg,
+      #ad4732 0 18px,
+      #ffedbf 18px 28px,
+      #29565e 28px 46px,
+      #ffedbf 46px 56px
+    );
+}
+
+.envelope {
+  perspective: 950px;
 }
 .stack:before,
 .stack:after {
@@ -271,7 +319,7 @@ dd {
     width: 87%;
   }
   .envelope {
-    top: -8%;
+    --rise: 48px;
   }
   .card {
     grid-template-columns: 100%;
@@ -300,9 +348,13 @@ dd {
 @media (max-width: 510px) {
   .desk {
     margin-top: -105px;
-    padding-top: 152px;
+    padding-top: 149px;
+  }
+  .envelope {
+    --rise: 43px;
   }
   .card {
+    padding: 26px 6% 15px;
     outline-offset: -7px;
   }
   small {
@@ -322,6 +374,34 @@ dd {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .flap {
+    animation: unseal 0.58s cubic-bezier(0.22, 0.75, 0.28, 1) both;
+  }
+  .stack::before,
+  .stack::after {
+    animation: fan 0.48s 0.1s ease-out backwards;
+  }
+  .card {
+    animation: lift 0.5s 0.08s cubic-bezier(0.16, 0.8, 0.3, 1) backwards;
+  }
+  @keyframes unseal {
+    from {
+      transform: rotateX(-165deg);
+    }
+    to {
+      transform: rotateX(0);
+    }
+  }
+  @keyframes fan {
+    from {
+      transform: translateY(10px) rotate(0deg);
+    }
+  }
+  @keyframes lift {
+    from {
+      transform: translateY(15px);
+    }
+  }
   .forward {
     --offset: 16px;
   }

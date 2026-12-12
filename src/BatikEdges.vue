@@ -1,10 +1,5 @@
 <template>
-  <svg
-    class="fabric"
-    aria-hidden="true"
-    viewBox="0 0 1440 900"
-    preserveAspectRatio="none"
-  >
+  <svg class="fabric" aria-hidden="true">
     <defs>
       <radialGradient id="red-wash" cx=".4" cy="1" r="1">
         <stop stop-color="#931332" />
@@ -125,8 +120,17 @@
         <use href="#hibiscus" transform="translate(276 899) scale(.82)" />
       </g>
     </defs>
-    <use href="#bouquet" />
-    <use href="#bouquet" transform="translate(1440 900) rotate(180)" />
+    <svg
+      v-for="side in ['left', 'right']"
+      :key="side"
+      :class="side"
+      width="50%"
+      height="100%"
+      viewBox="0 0 720 900"
+      preserveAspectRatio="xMinYMid slice"
+    >
+      <use href="#bouquet" />
+    </svg>
   </svg>
 </template>
 <style scoped>
@@ -134,14 +138,12 @@
   width: 100%;
   height: 100%;
   position: absolute;
+  z-index: -4;
   inset: 0;
   pointer-events: none;
 }
-@media (max-width: 720px) {
-  .fabric {
-    width: 118%;
-    left: -9%;
-    max-width: none;
-  }
+.right {
+  transform-origin: 50% 50%;
+  transform: rotate(180deg);
 }
 </style>
