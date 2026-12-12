@@ -186,7 +186,7 @@ function turn(step) {
 <style scoped>
 .deck {
   color: #183b38;
-  font: clamp(16px, 1.2vw, 17px)/1.65 Arial, sans-serif;
+  font: 16px/1.65 Arial, sans-serif;
   min-width: 0;
 }
 .deck:focus-visible {
@@ -225,7 +225,7 @@ function turn(step) {
 }
 .postcard {
   display: grid;
-  grid-template-columns: 45% 55%;
+  grid-template-columns: 42% 58%;
   align-items: center;
   border: clamp(7px, 1vw, 12px) solid transparent;
   background:
@@ -259,7 +259,7 @@ function turn(step) {
   display: flex;
   flex-direction: column;
   border-left: 1px solid #96643c70;
-  padding: 0 9% 0 8%;
+  padding: 0 7%;
 }
 .postal {
   display: flex;
@@ -314,14 +314,14 @@ p {
   text-wrap: pretty;
   background: repeating-linear-gradient(
     transparent 0 calc(1.65em - 1px),
-    #8f64451a calc(1.65em - 1px) 1.65em
+    #8f644511 calc(1.65em - 1px) 1.65em
   );
 }
 p + p {
-  margin-top: 0.5em;
+  margin-top: 12px;
 }
 strong {
-  color: var(--ink);
+  color: #24445c;
 }
 .origin {
   font-size: 14px;
@@ -390,13 +390,15 @@ ul, dl {
   }
   .postal {
     margin-bottom: 10px;
+    margin-right: -3%;
+    margin-top: -5px;
   }
   .postal span {
-    width: clamp(54px, 7svh, 68px);
+    width: clamp(46px, 6svh, 58px);
   }
   h2 {
     margin: 0 0 14px;
-    font-size: clamp(29px, 2.65vw, 36px);
+    font-size: clamp(30px, 2.5vw, 32px);
   }
   li, dl div {
     padding-block: 5px;
@@ -438,7 +440,7 @@ ul, dl {
     align-items: flex-end;
   }
   .postal span {
-    width: clamp(42px, 12vw, 62px);
+    width: clamp(38px, 10.5vw, 53px);
   }
   .postal > svg {
     width: clamp(82px, 24vw, 120px);
@@ -446,7 +448,7 @@ ul, dl {
     transform: rotate(-12deg);
   }
   h2 {
-    font-size: clamp(26px, 6vw, 30px);
+    font-size: clamp(25px, 5.5vw, 28px);
     margin: 0 0 12px;
   }
 
