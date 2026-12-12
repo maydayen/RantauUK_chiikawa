@@ -300,7 +300,7 @@ function turn(step) {
   visibility: hidden;
 }
 h2 {
-  font: normal clamp(30px, 3.1vw, 44px)/1.07 Georgia;
+  font: bold clamp(30px, 2.5vw, 32px)/1.07 Georgia;
   letter-spacing: -0.04em;
   color: #95341f;
   margin-bottom: 20px;
@@ -336,7 +336,7 @@ li {
 }
 dd {
   margin: 0;
-  font: 25px Georgia;
+  font: bold 25px Georgia;
   color: #a33222;
 }
 .pager {
@@ -410,7 +410,6 @@ ul, dl {
   }
   h2 {
     margin: 0 0 14px;
-    font-size: clamp(30px, 2.5vw, 32px);
   }
   li, dl div {
     padding-block: 5px;
