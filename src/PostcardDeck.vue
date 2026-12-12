@@ -1,13 +1,21 @@
 <script setup>
 import { ref } from "vue";
-import Postage from "./Postage.vue";
+import PostcardScene from "./PostcardScene.vue";
+import PostcardStamp from "./PostcardStamp.vue";
 import data from "../contents.json";
 const a = data.about;
 const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
 const page = ref(0);
+const papers = ref();
 const number = (n) => String(n).padStart(2, "0");
 function turn(step) {
   page.value = (page.value + step + titles.length) % titles.length;
+  // On short screens the controls can sit a full screen below the artwork.
+  const top = papers.value.getBoundingClientRect().top;
+  const inset =
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) ||
+    0;
+  if (top < inset - 8) papers.value.scrollIntoView({ block: "start" });
 }
 </script>
 <template>
@@ -19,9 +27,9 @@ function turn(step) {
     @keydown.left.prevent="turn(-1)"
     @keydown.right.prevent="turn(1)"
   >
-    <div class="papers">
+    <div ref="papers" class="papers">
       <div class="postcard">
-        <Postage :key="page" :page="page + 1" class="art" illustration />
+        <PostcardScene :key="page" :page="page" class="art" />
         <div class="writing">
           <div class="postal" aria-hidden="true">
             <svg
@@ -62,7 +70,7 @@ function turn(step) {
                 :d="'M89 ' + (14 + n * 10) + ' q12 -7 24 0t24 0t24 0'"
               />
             </svg>
-            <span><img src="/mark.svg" alt="" width="44" height="44" /></span>
+            <span><PostcardStamp :page="page" /></span>
           </div>
           <div class="messages">
             <div
@@ -173,7 +181,7 @@ function turn(step) {
   justify-content: flex-end;
   margin-bottom: 16px;
 }
-.postal svg {
+.postal > svg {
   width: clamp(110px, 11vw, 148px);
   margin-right: -24px;
   z-index: 1;
@@ -191,8 +199,8 @@ function turn(step) {
   outline: 1px solid #a67b41;
   outline-offset: -6px;
 }
-.postal img {
-  width: 66%;
+.postal span svg {
+  width: 100%;
   height: auto;
 }
 .messages {
@@ -301,7 +309,7 @@ output span {
   .postal span {
     width: clamp(42px, 12vw, 62px);
   }
-  .postal svg {
+  .postal > svg {
     width: clamp(82px, 24vw, 120px);
     margin: -5px 0 0;
     transform: rotate(-12deg);
