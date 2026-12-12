@@ -29,7 +29,7 @@
 }
 .notice {
   text-align: center;
-  background: var(--paper);
+  background: transparent;
   padding: 5px;
   font-size: 12px;
 }

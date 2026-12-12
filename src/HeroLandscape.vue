@@ -67,20 +67,10 @@ defineProps({
       <stop offset="100%" stop-color="#DF6A4E"/>
     </linearGradient>
 
-    <filter id="airmail-shadow-v3" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#4A3B22" flood-opacity="0.16"/>
-    </filter>
   </defs>
 
   <g id="layer-background">
     <rect x="0" y="0" width="2720" height="1530" fill="url(#bg-radial-v3)"/>
-  </g>
-
-  <g id="layer-top-airmail-border" filter="url(#airmail-shadow-v3)">
-    <path d="M368,0 H2352 L2352,64 C2344,72 2334,78 2322,78 L398,78 C386,78 376,72 368,64 Z" fill="#FFF8E8" stroke="#E5D5B5" stroke-width="2"/>
-    <g id="airmail-stripes">
-      <polygon points="402,58 426,58 416,74 392,74" fill="#1F4E68"/><polygon points="444,58 468,58 458,74 434,74" fill="#C43C2E"/><polygon points="486,58 510,58 500,74 476,74" fill="#1F4E68"/><polygon points="528,58 552,58 542,74 518,74" fill="#C43C2E"/><polygon points="570,58 594,58 584,74 560,74" fill="#1F4E68"/><polygon points="612,58 636,58 626,74 602,74" fill="#C43C2E"/><polygon points="654,58 678,58 668,74 644,74" fill="#1F4E68"/><polygon points="696,58 720,58 710,74 686,74" fill="#C43C2E"/><polygon points="738,58 762,58 752,74 728,74" fill="#1F4E68"/><polygon points="780,58 804,58 794,74 770,74" fill="#C43C2E"/><polygon points="822,58 846,58 836,74 812,74" fill="#1F4E68"/><polygon points="864,58 888,58 878,74 854,74" fill="#C43C2E"/><polygon points="906,58 930,58 920,74 896,74" fill="#1F4E68"/><polygon points="948,58 972,58 962,74 938,74" fill="#C43C2E"/><polygon points="990,58 1014,58 1004,74 980,74" fill="#1F4E68"/><polygon points="1032,58 1056,58 1046,74 1022,74" fill="#C43C2E"/><polygon points="1074,58 1098,58 1088,74 1064,74" fill="#1F4E68"/><polygon points="1116,58 1140,58 1130,74 1106,74" fill="#C43C2E"/><polygon points="1158,58 1182,58 1172,74 1148,74" fill="#1F4E68"/><polygon points="1200,58 1224,58 1214,74 1190,74" fill="#C43C2E"/><polygon points="1242,58 1266,58 1256,74 1232,74" fill="#1F4E68"/><polygon points="1284,58 1308,58 1298,74 1274,74" fill="#C43C2E"/><polygon points="1326,58 1350,58 1340,74 1316,74" fill="#1F4E68"/><polygon points="1368,58 1392,58 1382,74 1358,74" fill="#C43C2E"/><polygon points="1410,58 1434,58 1424,74 1400,74" fill="#1F4E68"/><polygon points="1452,58 1476,58 1466,74 1442,74" fill="#C43C2E"/><polygon points="1494,58 1518,58 1508,74 1484,74" fill="#1F4E68"/><polygon points="1536,58 1560,58 1550,74 1526,74" fill="#C43C2E"/><polygon points="1578,58 1602,58 1592,74 1568,74" fill="#1F4E68"/><polygon points="1620,58 1644,58 1634,74 1610,74" fill="#C43C2E"/><polygon points="1662,58 1686,58 1676,74 1652,74" fill="#1F4E68"/><polygon points="1704,58 1728,58 1718,74 1694,74" fill="#C43C2E"/><polygon points="1746,58 1770,58 1760,74 1736,74" fill="#1F4E68"/><polygon points="1788,58 1812,58 1802,74 1778,74" fill="#C43C2E"/><polygon points="1830,58 1854,58 1844,74 1820,74" fill="#1F4E68"/><polygon points="1872,58 1896,58 1886,74 1862,74" fill="#C43C2E"/><polygon points="1914,58 1938,58 1928,74 1904,74" fill="#1F4E68"/><polygon points="1956,58 1980,58 1970,74 1946,74" fill="#C43C2E"/><polygon points="1998,58 2022,58 2012,74 1988,74" fill="#1F4E68"/><polygon points="2040,58 2064,58 2054,74 2030,74" fill="#C43C2E"/><polygon points="2082,58 2106,58 2096,74 2072,74" fill="#1F4E68"/><polygon points="2124,58 2148,58 2138,74 2114,74" fill="#C43C2E"/><polygon points="2166,58 2190,58 2180,74 2156,74" fill="#1F4E68"/><polygon points="2208,58 2232,58 2222,74 2198,74" fill="#C43C2E"/><polygon points="2250,58 2274,58 2264,74 2240,74" fill="#1F4E68"/><polygon points="2292,58 2316,58 2306,74 2282,74" fill="#C43C2E"/>
-    </g>
   </g>
 
   <g class="parallax-ornaments"><g class="anim-ornaments"><g id="layer-ornaments">

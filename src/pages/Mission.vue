@@ -640,8 +640,9 @@ const valueDetails = [
 .mission-hero {
   position: relative;
   overflow: hidden;
-  padding: clamp(56px, 7vw, 96px) 0 clamp(68px, 8vw, 112px);
-  min-height: clamp(500px, 46vw, 650px);
+  margin-top: -120px;
+  padding: calc(120px + clamp(44px, 6vw, 84px)) 0 clamp(68px, 8vw, 112px);
+  min-height: clamp(580px, 50vw, 720px);
   display: flex;
   align-items: center;
   background: #f3e5be;
@@ -1754,6 +1755,11 @@ const valueDetails = [
 }
 
 @media (max-width: 560px) {
+  .mission-hero {
+    margin-top: -105px;
+    padding-top: calc(105px + 36px);
+  }
+
   .scroll-cue {
     display: none;
   }
