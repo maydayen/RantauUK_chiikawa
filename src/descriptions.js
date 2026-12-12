@@ -1,5 +1,4 @@
 import data from "../contents.json";
-
 const {
   about,
   history,
@@ -21,3 +20,11 @@ export const descriptions = {
     ". " +
     optional_extras.get_involved[0].body,
 };
+
+/*
+ * Bundle-size note: main.js only needs the six short meta strings, but
+ * importing them from here used to pull the full contents.json into the
+ * entry chunk. Keep this module free of runtime imports from main.js —
+ * it is re-exported through descriptions-runtime.js (plain strings) for
+ * the router hook instead.
+ */
