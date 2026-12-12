@@ -9,8 +9,7 @@ const router = useRouter();
 const links = router.options.routes.filter(
   (r) => !r.aliasOf && r.name !== "join",
 );
-const bar = ref(),
-  trigger = ref(),
+const trigger = ref(),
   nav = ref(),
   main = ref();
 function dismiss(event) {
@@ -29,9 +28,11 @@ function close() {
 function align() {
   if (window.innerWidth >= 940) menu.value = false;
   const link = nav.value.querySelector("[aria-current]");
+  const x = link?.offsetLeft || 0;
+  const width = link?.offsetWidth || 0;
   const el = nav.value.style;
-  el.setProperty("--x", (link?.offsetLeft || 0) + "px");
-  el.setProperty("--w", (link?.offsetWidth || 0) + "px");
+  el.setProperty("--x", x + "px");
+  el.setProperty("--w", width + "px");
 }
 function openMenu() {
   menu.value = !menu.value;
@@ -92,7 +93,10 @@ function show(title, person = null, selected = null) {
   <div class="notice" role="region" aria-label="Demo disclaimer">
     Demo content — fictional organisation
   </div>
-  <header ref="bar" class="dock" @keydown.esc="close">
+  <a href="#content" class="skip" @click.prevent="main.focus()"
+    >Skip to content</a
+  >
+  <header class="dock" @keydown.esc="close">
     <div class="wrap row">
       <RouterLink class="brand" to="/" @click="menu = false"
         ><svg
@@ -152,7 +156,7 @@ function show(title, person = null, selected = null) {
     </div>
   </header>
 
-  <main ref="main" tabindex="-1">
+  <main id="content" ref="main" tabindex="-1">
     <RouterView v-slot="{ Component }"
       ><Transition name="turn"
         ><div :key="route.path" class="sheet">
@@ -219,6 +223,21 @@ function show(title, person = null, selected = null) {
 </template>
 
 <style scoped>
+.skip {
+  position: fixed;
+  z-index: 30;
+  top: 36px;
+  left: 12px;
+  background: var(--ink);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 24px;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+
 .blossom {
   flex: none;
   overflow: visible;

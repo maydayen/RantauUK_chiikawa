@@ -2,8 +2,9 @@ import { createApp } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 import App from "./App.vue";
 import "./style.css";
+import { descriptions } from "./descriptions.js";
 
-const pages = import.meta.glob("./pages/*.vue");
+const pages = import.meta.glob(["./pages/*.vue", "!./pages/About.vue"]);
 const routes = Object.entries({
   home: "About",
   history: "History",
@@ -38,6 +39,8 @@ router.beforeEach((to) => {
     return { name: legacy, replace: true };
 });
 router.afterEach((to) => {
+  document.querySelector('meta[name="description"]').content =
+    descriptions[to.name] || descriptions.home;
   document.title = to.meta.title + " — Rantau UK";
 });
 const app = createApp(App).use(router);

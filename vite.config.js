@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import tailwindcss from "@tailwindcss/vite";
 
+import { descriptions } from "./src/descriptions.js";
+
 export default defineConfig({
   build: {
     rollupOptions: {
@@ -16,5 +18,23 @@ export default defineConfig({
       ],
     },
   },
-  plugins: [vue(), tailwindcss()],
+  plugins: [
+    vue(),
+    tailwindcss(),
+    {
+      name: "rantau-page-descriptions",
+      transformIndexHtml(_, context) {
+        const segment = context.path.split("/")[1];
+        const name = ["", "index.html", "about"].includes(segment)
+          ? "home"
+          : segment;
+        return [
+          {
+            tag: "meta",
+            attrs: { name: "description", content: descriptions[name] },
+          },
+        ];
+      },
+    },
+  ],
 });

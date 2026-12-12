@@ -109,11 +109,10 @@ summary {
 .burger {
   display: none;
 }
-section:not(.hero),
+section,
 footer {
   padding: 84px 0;
 }
-.hero,
 .split,
 .cards,
 .years {
@@ -121,16 +120,6 @@ footer {
   align-items: center;
   grid-template-columns: 1fr 1fr;
   gap: 7%;
-}
-.hero {
-  grid-template-columns: 49% 51%;
-  gap: 0;
-  padding: clamp(54px, 6vw, 100px) 0;
-}
-.art {
-  width: 108%;
-  max-width: none;
-  margin-left: -3%;
 }
 small {
   display: flex;
@@ -156,20 +145,11 @@ blockquote,
   letter-spacing: -0.04em;
   margin: 16px 0;
 }
-.hero h1 {
-  font-size: clamp(48px, 6.6vw, 94px);
-  line-height: 1;
-  margin: 26px 0;
-}
 em {
   color: var(--red);
 }
 p {
   margin: 16px 0;
-}
-.hero p {
-  font-size: clamp(16px, 1.3vw, 19px);
-  max-width: 49ch;
 }
 .actions,
 .tags {
@@ -407,28 +387,13 @@ select {
     padding: 8px 14px;
     font-size: 14px;
   }
-  .hero,
   .split {
     grid-template-columns: 100%;
     gap: 24px;
   }
-  .hero {
-    padding: 42px 0 20px;
-  }
-  .hero p {
-    max-width: none;
-  }
-  .hero h1 {
-    font-size: clamp(42px, 12vw, 78px);
-    margin: 20px 0;
-  }
   small {
     font-size: 10px;
     letter-spacing: 1.3px;
-  }
-  .art {
-    width: 100%;
-    margin: auto;
   }
   .stats {
     flex-wrap: wrap;
@@ -441,7 +406,7 @@ select {
   .stats div:nth-child(odd) {
     border: none;
   }
-  section:not(.hero),
+  section,
   footer {
     padding: 48px 0;
   }
@@ -478,86 +443,6 @@ main {
   overflow-x: clip;
   min-height: 60vh;
 }
-:root {
-  --surface: white;
-  --pattern: #b77a1d;
-}
-:root[data-theme="dark"] {
-  --ink: #f8f5ed;
-  --paper: #0b1033;
-  --mint: #121d40;
-  --surface: #19264a;
-  --gold: #ffd166;
-  --red: #ff8276;
-  --pattern: var(--gold);
-}
-.hero {
-  position: relative;
-  isolation: isolate;
-}
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--pattern);
-  opacity: 0.14;
-  mask: url(/batik.svg) repeat 0 0/105px;
-  pointer-events: none;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, var(--paper) 5%, transparent 95%);
-  pointer-events: none;
-}
-[data-theme="dark"] .notice {
-  background: #242849;
-  color: var(--gold);
-}
-[data-theme="dark"] .dark {
-  background: #070c25;
-  color: var(--ink);
-}
-[data-theme="dark"] :is(article, .cards button, dialog, select) {
-  background: var(--surface);
-}
-[data-theme="dark"] article:nth-child(even) {
-  background: #283054;
-}
-[data-theme="dark"]
-  :is(
-    .btn,
-    .avatar,
-    [aria-pressed="true"],
-    .days button:hover,
-    .years button:hover
-  ) {
-  color: #0b1033;
-}
-[data-theme="dark"] small {
-  color: #73dfc1;
-}
-[data-theme="dark"] .dark small {
-  color: var(--gold);
-}
-[data-theme="dark"]
-  :is(
-    header,
-    details,
-    .line,
-    .years button,
-    .days button,
-    .cards button,
-    article
-  ) {
-  border-color: #536182;
-}
-[data-theme="dark"] .tickets {
-  background: var(--surface);
-}
 @media (max-width: 1150px) {
   header .row .btn {
     margin-left: 0;
@@ -587,7 +472,6 @@ main {
   .cards button,
   article,
   .tickets,
-  .hero::before,
   .avatar,
   dialog {
     transition:
