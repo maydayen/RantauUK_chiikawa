@@ -1,0 +1,472 @@
+@import "tailwindcss";
+:root {
+  --ink: #102e47;
+  --paper: #fff9ed;
+  --red: #c73624;
+  --gold: #ffc753;
+  --mint: #e3f2e9;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px/1.6 Arial,
+    sans-serif;
+  scroll-padding-top: 85px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  button,
+  a {
+    transition:
+      background 0.2s,
+      transform 0.2s;
+  }
+}
+.wrap {
+  width: min(89%, 1250px);
+  margin: auto;
+}
+.notice {
+  text-align: center;
+  background: #fae9bf;
+  padding: 5px;
+  font-size: 12px;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+  border-bottom: 1px solid #15334820;
+}
+.row,
+nav,
+.brand,
+.actions,
+.btn,
+.tags,
+.line,
+.days,
+.story {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.row {
+  height: 82px;
+  justify-content: space-between;
+}
+.brand {
+  font: bold 30px Georgia;
+  letter-spacing: -1.4px;
+  gap: 6px;
+}
+.brand img {
+  width: 45px;
+}
+nav {
+  gap: clamp(16px, 2.4vw, 38px);
+  font-weight: 600;
+  font-size: 15px;
+}
+nav a:hover,
+[aria-current] {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 8px;
+  text-decoration-thickness: 2px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+.btn {
+  background: var(--ink);
+  color: white;
+  padding: 12px 23px;
+  border-radius: 40px;
+  gap: 12px;
+  font: bold 15px/1.6 Arial;
+  justify-content: center;
+}
+.btn span {
+  font-size: 21px;
+  line-height: 1;
+}
+.red {
+  background: var(--red);
+}
+.gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+.btn:hover,
+.cards button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 0 #112f4626;
+}
+.burger {
+  display: none;
+}
+section:not(.hero),
+footer {
+  padding: 84px 0;
+}
+.hero,
+.split,
+.cards,
+.years {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+}
+.hero {
+  grid-template-columns: 49% 51%;
+  gap: 0;
+  padding: clamp(54px, 6vw, 100px) 0;
+}
+.art {
+  width: 108%;
+  max-width: none;
+  margin-left: -3%;
+}
+small {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #086960;
+  font: bold 12px/1.5 Arial;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+i {
+  width: 31px;
+  height: 3px;
+  background: #e34a30;
+}
+h1,
+h2,
+h3,
+.lead,
+blockquote,
+.story em {
+  font: bold clamp(35px, 3.6vw, 58px)/1.09 Georgia;
+  letter-spacing: -0.04em;
+  margin: 16px 0;
+}
+h1 {
+  font-size: clamp(48px, 6.6vw, 94px);
+  line-height: 1;
+  margin: 26px 0;
+}
+em {
+  color: var(--red);
+}
+p {
+  margin: 16px 0;
+}
+.hero p {
+  font-size: clamp(16px, 1.3vw, 19px);
+  max-width: 49ch;
+}
+.actions,
+.tags {
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+.link {
+  font-weight: bold;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.dark {
+  background: var(--ink);
+  color: var(--paper);
+}
+.stats {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  padding: 38px 0;
+  font-size: 15px;
+}
+.stats div {
+  flex: 1;
+}
+.stats div + div {
+  border-left: 1px solid #ffffff38;
+}
+.stats b {
+  display: block;
+  font: bold clamp(31px, 3.2vw, 50px) Georgia;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+h3,
+.lead,
+blockquote {
+  font-size: clamp(24px, 2vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.mint {
+  background: var(--mint);
+}
+.tags {
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.tags span {
+  background: var(--mint);
+  border-radius: 25px;
+  padding: 6px 14px;
+}
+.tags a {
+  text-decoration: underline;
+}
+.years {
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  margin: 32px 0;
+}
+.years button,
+.days button {
+  padding: 10px;
+  border-radius: 30px;
+  border: 1px solid #1234;
+  font-weight: bold;
+}
+[aria-pressed="true"],
+.days button:hover,
+.years button:hover {
+  background: var(--ink);
+  color: white;
+}
+.story {
+  gap: 6%;
+  min-height: 175px;
+}
+.story em {
+  font-size: clamp(62px, 10vw, 150px);
+}
+.cards {
+  align-items: stretch;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 36px 0;
+}
+article,
+.cards button,
+dialog,
+.tickets {
+  background: white;
+  padding: 26px;
+  border-radius: 20px;
+  border: 1px solid #1232;
+  text-align: left;
+}
+.cards b {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+article:nth-child(2n) {
+  background: #ffedc5;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  background: #ffdeb9;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  font: bold 23px Georgia;
+  margin-bottom: 18px;
+}
+button:nth-child(even) .avatar {
+  background: #c6e6ee;
+}
+details,
+.line {
+  padding: 15px 0;
+  border-bottom: 1px solid #1233;
+}
+summary {
+  font-weight: bold;
+}
+.dark small {
+  color: var(--gold);
+}
+#festival .stats {
+  padding-bottom: 0;
+  border-top: 1px solid #fff4;
+  margin-top: 38px;
+}
+.programme {
+  align-items: start;
+}
+.days {
+  gap: 6px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.line b {
+  color: var(--red);
+  white-space: nowrap;
+}
+.tickets {
+  margin-bottom: 72px;
+  padding: 26px 5%;
+}
+.tickets button {
+  width: 100%;
+  justify-content: space-between;
+}
+.tickets button:hover {
+  color: var(--red);
+}
+cite {
+  display: block;
+  font: 15px/1.5 Arial;
+  letter-spacing: 0;
+  margin-top: 14px;
+}
+footer {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+footer .wrap > p {
+  border-top: 1px solid #fff4;
+  padding-top: 20px;
+  margin-top: 38px;
+}
+dialog {
+  margin: auto;
+  width: min(92%, 470px);
+  padding: 36px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #102e47aa;
+}
+.close {
+  position: absolute;
+  right: 18px;
+  top: 8px;
+  font-size: 28px;
+}
+select {
+  display: block;
+  border: 1px solid;
+  padding: 10px;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+@media (max-width: 1000px) {
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--paper);
+    padding: 25px 6%;
+    box-shadow: 0 14px 15px #1232;
+  }
+  .burger {
+    display: block;
+    font-size: 23px;
+  }
+  .row .btn {
+    margin-left: auto;
+  }
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .row {
+    height: 68px;
+    gap: 12px;
+  }
+  .brand {
+    font-size: 23px;
+  }
+  .brand img {
+    width: 34px;
+  }
+  .row .btn {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .hero,
+  .split {
+    grid-template-columns: 100%;
+    gap: 24px;
+  }
+  .hero {
+    padding: 42px 0 20px;
+  }
+  .hero p {
+    max-width: none;
+  }
+  h1 {
+    font-size: clamp(42px, 12vw, 78px);
+    margin: 20px 0;
+  }
+  small {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+  }
+  .art {
+    width: 100%;
+    margin: auto;
+  }
+  .stats {
+    flex-wrap: wrap;
+    gap: 24px 0;
+    font-size: 13px;
+  }
+  .stats div {
+    flex: 1 0 45%;
+  }
+  .stats div:nth-child(odd) {
+    border: none;
+  }
+  section:not(.hero),
+  footer {
+    padding: 48px 0;
+  }
+  .years {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .story {
+    display: block;
+  }
+  .actions {
+    gap: 16px;
+  }
+}
+@media (max-width: 550px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .avatar {
+    float: left;
+    margin: 0 14px 0 0;
+  }
+  .cards button {
+    padding: 20px;
+  }
+  .days button {
+    font-size: 13px;
+  }
+}
