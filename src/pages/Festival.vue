@@ -723,9 +723,6 @@ function popCracker(e) {
     background: #f6ebdf;
     box-shadow: inset 0 3px #dfa12c;
   }
-  .folder-tab.open .tab-pin {
-    background: radial-gradient(circle at 35% 30%, #ffecaf, #ffc753 60%, #966b12);
-  }
   .folder-pocket {
     padding: clamp(8px, 3vw, 26px);
     border-radius: 8px;
