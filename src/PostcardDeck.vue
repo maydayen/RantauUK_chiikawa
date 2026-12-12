@@ -6,6 +6,11 @@ import data from "../contents.json";
 defineProps({ opened: Boolean });
 const a = data.about;
 const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
+// Keep the copy in contents.json and add emphasis only to matching phrases.
+const highlights = /('merantau'|'Anak rantau'|six students|Aberdeen to Plymouth|biggest Malaysian festival in Europe|run by volunteers)/;
+const paragraphs = [a.name_meaning, a.description].map((text) =>
+  text.split(/(?<=\.)\s+/).map((sentence) => sentence.split(highlights)),
+);
 const page = ref(0);
 const papers = ref();
 const card = ref();
@@ -140,11 +145,17 @@ function turn(step) {
               :aria-hidden="page !== i"
             >
               <h2>{{ title }}</h2>
-              <p v-if="i === 0">{{ a.name_meaning }}</p>
-              <template v-else-if="i === 1"
-                ><p>{{ a.description }}</p>
-                <strong>{{ a.founded }} · {{ a.based_in }}</strong></template
-              >
+              <template v-if="i < 2">
+                <p v-for="(parts, n) in paragraphs[i]" :key="n">
+                  <template v-for="(part, k) in parts" :key="k">
+                    <strong v-if="k % 2">{{ part }}</strong>
+                    <template v-else>{{ part }}</template>
+                  </template>
+                </p>
+                <div v-if="i === 1" class="origin">
+                  <strong>{{ a.founded }}</strong> · {{ a.based_in }}
+                </div>
+              </template>
               <dl v-else-if="i === 2">
                 <div v-for="fact in a.key_facts" :key="fact.label">
                   <dt>{{ fact.label }}</dt>
@@ -175,7 +186,7 @@ function turn(step) {
 <style scoped>
 .deck {
   color: #183b38;
-  font: 18px/1.6 Arial, sans-serif;
+  font: clamp(16px, 1.2vw, 17px)/1.65 Arial, sans-serif;
   min-width: 0;
 }
 .deck:focus-visible {
@@ -302,13 +313,18 @@ p {
   margin: 0;
   text-wrap: pretty;
   background: repeating-linear-gradient(
-    transparent 0 calc(1.6em - 1px),
-    #8f64452b calc(1.6em - 1px) 1.6em
+    transparent 0 calc(1.65em - 1px),
+    #8f64451a calc(1.65em - 1px) 1.65em
   );
 }
+p + p {
+  margin-top: 0.5em;
+}
 strong {
-  display: block;
-  font-size: 15px;
+  color: var(--ink);
+}
+.origin {
+  font-size: 14px;
   margin-top: 14px;
 }
 dl div,
@@ -380,7 +396,7 @@ ul, dl {
   }
   h2 {
     margin: 0 0 14px;
-    font-size: clamp(29px, 2.7vw, 39px);
+    font-size: clamp(29px, 2.65vw, 36px);
   }
   li, dl div {
     padding-block: 5px;
