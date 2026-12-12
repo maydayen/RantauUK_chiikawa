@@ -527,3 +527,351 @@ function popCracker(e) {
   </div>
   <div class="wrap decor-divider" aria-hidden="true"></div>
 </template>
+
+<style scoped>
+.tickets {
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf2de 100%);
+  border: 1px solid rgba(16, 46, 71, 0.14);
+  border-radius: 26px;
+  padding: clamp(28px, 4vw, 48px);
+  margin-bottom: 72px;
+  box-shadow: 0 18px 44px rgba(16, 46, 71, 0.06);
+}
+
+.tickets h3 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 3.2vw, 38px);
+  color: var(--ink);
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+.ticket-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.lino-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px 1fr 122px;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  background: #fdf6e6;
+  border: 1.5px solid #142840;
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(16, 46, 71, 0.08);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.lino-ticket:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(16, 46, 71, 0.14);
+  border-color: var(--red);
+  color: var(--ink);
+}
+
+.lino-ticket:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* Left vertical header strip */
+.t-header {
+  grid-column: 1;
+  grid-row: 1;
+  background: var(--ink);
+  color: #fff8e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 4px;
+  font: 700 9px / 1 Arial, sans-serif;
+  letter-spacing: 1.8px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+
+.lino-ticket:nth-child(2n) .t-header {
+  background: #8e1e24;
+}
+
+.t-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--gold);
+  flex-shrink: 0;
+  transform: rotate(90deg);
+}
+
+/* Main ticket body */
+.t-body {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.t-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.t-lines b {
+  font: 800 15px / 1.2 Arial, sans-serif;
+  letter-spacing: 0.8px;
+  color: var(--ink);
+  margin: 0;
+}
+
+.t-lines i {
+  width: auto;
+  height: auto;
+  background: none;
+  white-space: nowrap;
+  font: 600 11px / 1.3 Arial, sans-serif;
+  font-style: normal;
+  letter-spacing: 1.1px;
+  color: var(--red);
+}
+
+.t-bottom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.t-art {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  color: #14161f;
+}
+
+.stamp-text {
+  font: 700 7.2px / 1 Arial, sans-serif;
+  letter-spacing: 1.2px;
+  fill: #14161f;
+}
+
+.t-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.t-boxes span {
+  display: block;
+  padding: 5px 8px;
+  border: 1px solid rgba(16, 46, 71, 0.28);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.65);
+  font: 700 10px / 1.2 Arial, sans-serif;
+  letter-spacing: 0.8px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right tear-off stub */
+.t-stub {
+  grid-column: 3;
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px 12px;
+  background: #f5e6c4;
+  border-left: 2px dashed rgba(16, 46, 71, 0.35);
+  text-align: center;
+}
+
+.t-stub::before,
+.t-stub::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fdf6e6;
+  border: 1.5px solid rgba(16, 46, 71, 0.25);
+}
+
+.t-stub::before {
+  top: -8px;
+}
+
+.t-stub::after {
+  bottom: -8px;
+}
+
+.t-stub-name {
+  font: 700 12px / 1.2 Georgia, serif;
+  color: var(--ink);
+  margin: 0;
+}
+
+.t-stub-price {
+  font: 800 clamp(22px, 2.2vw, 28px) / 1 Georgia, serif;
+  color: var(--red);
+  margin: 2px 0 4px;
+}
+
+.t-barcode {
+  display: block;
+  width: 74px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    #102e47 0 2px,
+    transparent 2px 4px,
+    #102e47 4px 7px,
+    transparent 7px 9px,
+    #102e47 9px 10px,
+    transparent 10px 13px
+  );
+  opacity: 0.78;
+}
+
+.ticket-ctas {
+  margin-top: 28px;
+}
+
+.tickets .ticket-ctas .btn.gold {
+  width: auto;
+  justify-content: center;
+}
+
+/* Voices from the networks */
+.ticket-testimonials {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px dashed rgba(16, 46, 71, 0.22);
+}
+
+.ticket-testimonials small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 11px / 1 Arial, sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.ticket-testimonials small i {
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: var(--red);
+}
+
+.ticket-testimonials h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 32px);
+  color: var(--ink);
+  margin: 8px 0 20px;
+}
+
+.ticket-testimonials .split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ticket-testimonials blockquote {
+  margin: 0;
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(16, 46, 71, 0.12);
+  border-left: 4px solid var(--gold);
+  border-radius: 16px;
+  font: italic 16px / 1.55 Georgia, serif;
+  color: var(--ink);
+}
+
+.ticket-testimonials cite {
+  font-style: normal;
+  font: 700 12px / 1.4 Arial, sans-serif;
+  letter-spacing: 0.5px;
+  color: rgba(16, 46, 71, 0.72);
+  margin-top: 12px;
+}
+
+@media (max-width: 960px) {
+  .ticket-sheet,
+  .ticket-testimonials .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .lino-ticket {
+    grid-template-columns: 1fr;
+  }
+
+  .t-header {
+    grid-column: 1;
+    grid-row: 1;
+    writing-mode: horizontal-tb;
+    transform: none;
+    flex-direction: row;
+    padding: 9px 14px;
+  }
+
+  .t-icon {
+    transform: none;
+  }
+
+  .t-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .t-stub {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    justify-content: space-between;
+    border-left: none;
+    border-top: 2px dashed rgba(16, 46, 71, 0.35);
+    padding: 12px 18px;
+  }
+
+  .t-stub::before,
+  .t-stub::after {
+    top: -8px;
+    bottom: auto;
+  }
+
+  .t-stub::before {
+    left: -8px;
+  }
+
+  .t-stub::after {
+    left: auto;
+    right: -8px;
+  }
+}
+</style>
