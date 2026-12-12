@@ -127,9 +127,7 @@ onUnmounted(() => cleanup?.());
                 stroke-width="3"
               />
               <path
-                v-for="j in 8"
-                :key="j"
-                :d="'M0 0Q' + (j * 5 - 23) + ' -85 ' + (j * 13 - 59) + ' -116'"
+                d="M0 0Q-18 -85 -46 -116 M0 0Q-13 -85 -33 -116 M0 0Q-8 -85 -20 -116 M0 0Q-3 -85 -7 -116 M0 0Q2 -85 6 -116 M0 0Q7 -85 19 -116 M0 0Q12 -85 32 -116 M0 0Q17 -85 45 -116"
                 stroke="#ffcb89"
                 stroke-width="1.7"
                 opacity=".72"

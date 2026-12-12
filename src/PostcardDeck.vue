@@ -1,6 +1,11 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
-import PostcardScene from "./PostcardScene.vue";
+import { defineAsyncComponent, h, ref, onMounted, onUnmounted } from "vue";
+// Keep the space reserved if the visitor opens the letter on a slow connection.
+const PostcardScene = defineAsyncComponent({
+  loader: () => import("./PostcardScene.vue"),
+  delay: 0,
+  loadingComponent: () => h("div", { class: "placeholder", "aria-hidden": "true" }),
+});
 import PostcardStamp from "./PostcardStamp.vue";
 import data from "../contents.json";
 defineProps({ opened: Boolean });

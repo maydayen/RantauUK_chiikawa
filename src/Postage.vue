@@ -28,21 +28,10 @@ const pressed = ref(false);
         </radialGradient>
         <mask :id="uid + '-teeth'">
           <rect width="430" height="500" fill="white" />
-          <g v-for="j in [0, 1]" :key="j">
-            <circle
-              v-for="n in 25"
-              :key="n"
-              :cx="j * 430"
-              :cy="n * 20 - 10"
-              r="6"
-            />
-            <circle
-              v-for="n in 22"
-              :key="'h' + n"
-              :cx="n * 19.54 - 10"
-              :cy="j * 500"
-              r="6"
-            />
+          <!-- Round caps on zero-length dashes cut the perforations in two strokes. -->
+          <g fill="none" stroke="black" stroke-width="12" stroke-linecap="round">
+            <path d="M0 10V500 M430 10V500" stroke-dasharray="0 20" />
+            <path d="M9.54 0H430 M9.54 500H430" stroke-dasharray="0 19.54" />
           </g>
         </mask>
         <linearGradient :id="uid + '-bill'">
