@@ -130,15 +130,20 @@ const pressed = ref(false);
           :fill="['#006656', '#125048', '#193d58', '#762d42', '#15534c'][page]"
         />
         <g v-for="n in 7" :key="n">
-          <use
-            :href="'#' + uid + '-leaflet'"
+          <!-- outer group carries the static position; inner use only sways, so transforms never fight -->
+          <g
+            class="leaf"
             :transform="
               'translate(0 ' + n * 82 + ') rotate(' + (40 + n * 6) + ')'
             "
-            :color="['#103e38', '#54a66c', '#0b5246'][n % 3]"
-          />
-          <use
-            :href="'#' + uid + '-leaflet'"
+          >
+            <use
+              :href="'#' + uid + '-leaflet'"
+              :color="['#103e38', '#54a66c', '#0b5246'][n % 3]"
+            />
+          </g>
+          <g
+            class="leaf"
             :transform="
               'translate(390 ' +
               (n - 1) * 80 +
@@ -146,8 +151,12 @@ const pressed = ref(false);
               (-45 - n * 5) +
               ')'
             "
-            :color="['#268064', '#073e36', '#8bc864'][n % 3]"
-          />
+          >
+            <use
+              :href="'#' + uid + '-leaflet'"
+              :color="['#268064', '#073e36', '#8bc864'][n % 3]"
+            />
+          </g>
         </g>
         <g v-if="page === 0">
           <path
@@ -330,12 +339,13 @@ figure > svg:first-child {
     transform: rotate(9deg) translateY(-4px);
     transition-delay: 0.09s;
   }
-  /* the body leans gently with the tilt, away from the other bird */
-  .active use {
+  /* the body leans gently with the tilt, away from the other bird —
+     scoped to the hornbill pair wrapper only, never the leaflet uses */
+  .active :is(use, g)[href*="-pair"] {
     transform: rotate(1.2deg);
     transition: transform 0.55s ease;
   }
-  .active .younger use {
+  .active .younger :is(use, g)[href*="-pair"] {
     transform: rotate(-1deg);
   }
   .eye {
@@ -360,6 +370,24 @@ figure > svg:first-child {
     }
     3.8% {
       transform: scaleY(0.09);
+    }
+  }
+  /* gentle foliage sway on the inner use, 2-3 degrees, around the leaf stem;
+     the outer .leaf group keeps position, so leaves never jump or vanish */
+  .leaf use {
+    transform-origin: 0 0;
+    animation: sway 4.2s ease-in-out infinite;
+  }
+  .leaf:nth-child(odd) use {
+    animation-delay: 1.4s;
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(2.6deg);
     }
   }
   .cancel {
