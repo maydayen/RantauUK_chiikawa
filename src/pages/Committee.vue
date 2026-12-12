@@ -162,7 +162,7 @@ function toggleFlip(idx) {
   position: relative;
   overflow: hidden;
   padding: clamp(44px, 5vw, 72px) 0 clamp(60px, 6vw, 96px);
-  background: var(--paper);
+  background: linear-gradient(180deg, #fae9cb 0%, #f6e6c4 62%, #ebdeb4 100%);
 }
 
 .committee-page::before {

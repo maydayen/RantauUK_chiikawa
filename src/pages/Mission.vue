@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import data from "../../contents.json";
+import HeroLandscape from "../HeroLandscape.vue";
 
 const v = data.vision_mission;
 const about = data.about;
@@ -13,33 +14,33 @@ const visionParts = v.vision.split("feels at home");
 const emit = defineEmits(["show"]);
 
 const activeValue = ref(0);
-const artTilt = ref({ x: 0, y: 0, rx: 0, ry: 0 });
 
 // Scroll-triggered journey state for Four Commitments (4 stages: 0..3)
 const journeyRef = ref(null);
 const journeyProgress = ref(0);
 const reducedMotion = ref(false);
 const isAutoScrolling = ref(false);
+const heroShift = ref(0);
 let rafId = null;
 let scrollUnlockTimer = null;
+
+function onHeroMove(e) {
+  if (reducedMotion.value) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  if (!rect.width) return;
+  const norm = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  heroShift.value = Math.max(-1, Math.min(1, norm));
+}
+
+function onHeroLeave() {
+  heroShift.value = 0;
+}
 
 const stageCount = v.commitments.length;
 
 const activeStage = computed(() =>
   Math.min(stageCount - 1, Math.max(0, Math.round(journeyProgress.value))),
 );
-
-// Active path stroke-dashoffset (0..1000) drawing progressively from the stamp image to the description card
-const imageToDescDashOffset = computed(() => {
-  if (reducedMotion.value) return 0;
-  const p = journeyProgress.value;
-  if (p <= 0.02) return 0;
-  const local = p - Math.floor(p);
-  if (local <= 0.02 || local >= 0.98) return 0;
-  // Draw smoothly from image (left) -> description (right) as each stage arrives
-  const eased = Math.min(1, local * 1.15);
-  return Math.round(1000 * (1 - eased));
-});
 
 function updateScrollProgress() {
   rafId = null;
@@ -269,9 +270,16 @@ const valueDetails = [
 
 <template>
   <div class="mission-page">
-    <!-- 1. HERO: VISION & MISSION (MALAYSIAN BATIK TAPESTRY DESIGN) -->
-    <section id="mission" class="mission-hero">
-      <div class="mission-hero-grid">
+    <!-- 1. HERO: VISION & MISSION (ANIMATED VECTOR LANDSCAPE) -->
+    <section
+      id="mission"
+      class="mission-hero"
+      @mousemove="onHeroMove"
+      @mouseleave="onHeroLeave"
+    >
+      <HeroLandscape :shift="heroShift" />
+
+      <div class="wrap mission-hero-content">
         <div class="hero-copy">
           <small><i></i>Vision &amp; Mission · Since {{ about.founded }}</small>
           <h1 class="vision-heading">
@@ -280,6 +288,8 @@ const valueDetails = [
             </template>
             <template v-else>{{ v.vision }}</template>
           </h1>
+
+          <p class="mission-lead">“{{ v.mission }}”</p>
 
           <p class="hero-tagline">
             {{ about.tagline }} — {{ about.full_name_malay }}
@@ -305,36 +315,6 @@ const valueDetails = [
             <a class="link" href="/history/">Read our 28-year story</a>
           </div>
         </div>
-
-        <!-- Right column: interactive batik artwork + mission quote below it -->
-        <div class="hero-batik-col">
-          <div
-            class="hero-batik-interactive"
-            @mousemove="onBatikMove"
-            @mouseleave="onBatikLeave"
-          >
-            <div
-              class="hero-batik-inner"
-              :style="{
-                transform: `perspective(900px) translate3d(${artTilt.x}px, ${artTilt.y}px, 0) rotateX(${artTilt.rx}deg) rotateY(${artTilt.ry}deg)`,
-              }"
-            >
-              <img
-                src="/batik-hero.webp"
-                srcset="/batik-hero-sm.webp 420w, /batik-hero.webp 540w"
-                sizes="(max-width: 860px) 420px, 540px"
-                width="540"
-                height="587"
-                fetchpriority="high"
-                decoding="async"
-                alt="Illustration of a Malaysian woman presenting colourful hand-painted batik cloths"
-                class="hero-batik-art"
-              />
-            </div>
-          </div>
-
-          <p class="mission-lead">“{{ v.mission }}”</p>
-        </div>
       </div>
 
       <!-- Subtle batik trim ribbon along the bottom of the hero -->
@@ -355,58 +335,6 @@ const valueDetails = [
           '--stage-soft': activeMeta.soft,
         }"
       >
-        <!-- Animated Twisted Satin Ribbon Path: Stamp Image -> Description Card -->
-        <svg
-          class="journey-svg"
-          viewBox="0 0 1200 720"
-          preserveAspectRatio="xMidYMid meet"
-          aria-hidden="true"
-        >
-          <!-- Soft shadow beneath the ribbon -->
-          <path
-            class="journey-link-path"
-            d="M 340 398 C 425 432, 532 426, 536 368 C 539 328, 494 326, 494 366 C 494 405, 568 412, 695 388"
-            fill="none"
-            stroke="#0B1033"
-            stroke-opacity="0.11"
-            stroke-width="12"
-            stroke-linecap="round"
-            transform="translate(0, 4)"
-            pathLength="1000"
-            stroke-dasharray="1000"
-            :stroke-dashoffset="imageToDescDashOffset"
-          />
-
-          <!-- Twisted ribbon curve synced to the active stamp's color -->
-          <path
-            class="journey-link-path"
-            d="M 340 398 C 425 432, 532 426, 536 368 C 539 328, 494 326, 494 366 C 494 405, 568 412, 695 388"
-            fill="none"
-            :stroke="activeMeta.accent"
-            stroke-opacity="0.96"
-            stroke-width="10"
-            stroke-linecap="round"
-            pathLength="1000"
-            stroke-dasharray="1000"
-            :stroke-dashoffset="imageToDescDashOffset"
-          />
-
-          <!-- Subtle satin highlight sheen along the ribbon -->
-          <path
-            class="journey-link-path"
-            d="M 340 398 C 425 432, 532 426, 536 368 C 539 328, 494 326, 494 366 C 494 405, 568 412, 695 388"
-            fill="none"
-            stroke="#ffffff"
-            stroke-opacity="0.28"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            transform="translate(-0.8, -1.4)"
-            pathLength="1000"
-            stroke-dasharray="1000"
-            :stroke-dashoffset="imageToDescDashOffset"
-          />
-        </svg>
-
         <div class="wrap journey-inner">
           <!-- Header row -->
           <div class="journey-header">
@@ -433,8 +361,8 @@ const valueDetails = [
               >
                 <img
                   :src="commitmentMeta[idx]?.stamp"
-                  width="260"
-                  height="356"
+                  width="520"
+                  height="712"
                   loading="lazy"
                   decoding="async"
                   :alt="`${item.title} — Malaysia Truly Asia commemorative stamp`"
@@ -708,78 +636,30 @@ const valueDetails = [
 </template>
 
 <style scoped>
-/* Hero section with Malaysian Batik aesthetic */
+/* Hero section with animated vector landscape */
 .mission-hero {
   position: relative;
   overflow: hidden;
-  padding: clamp(36px, 4.5vw, 64px) 0 clamp(48px, 5.5vw, 76px);
-  background: var(--paper);
+  padding: clamp(56px, 7vw, 96px) 0 clamp(68px, 8vw, 112px);
+  min-height: clamp(500px, 46vw, 650px);
+  display: flex;
+  align-items: center;
+  background: #f3e5be;
 }
 
-.mission-hero::before {
+.mission-hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("/commitments-pattern.webp");
-  background-repeat: repeat;
-  background-size: 460px auto;
-  opacity: 0.075;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-batik-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  width: 100%;
-  margin-top: clamp(-36px, -4.5vw, -64px);
-}
-
-.hero-batik-interactive {
-  width: 100%;
-  max-width: 720px;
-  position: relative;
-  z-index: 2;
-}
-
-.hero-batik-inner {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 540 / 587;
-  transition: transform 0.25s ease-out;
-  will-change: transform;
-}
-
-.hero-batik-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.25) 6%,
-    rgba(0, 0, 0, 0.85) 14%,
-    black 22%,
-    black 100%
+  background: linear-gradient(
+    95deg,
+    rgba(250, 238, 199, 0.9) 0%,
+    rgba(245, 230, 190, 0.72) 42%,
+    rgba(245, 230, 190, 0.14) 68%,
+    rgba(245, 230, 190, 0) 100%
   );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.25) 6%,
-    rgba(0, 0, 0, 0.85) 14%,
-    black 22%,
-    black 100%
-  );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-batik-inner {
-    transform: none !important;
-    transition: none;
-  }
+  pointer-events: none;
+  z-index: 1;
 }
 
 .hero-batik-ribbon {
@@ -799,31 +679,30 @@ const valueDetails = [
   opacity: 0.9;
 }
 
-.mission-hero-grid {
+.mission-hero-content {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: clamp(24px, 3.5vw, 48px);
-  align-items: center;
-  padding-left: max(5.5%, calc((100% - 1250px) / 2));
-  padding-right: 0;
+}
+
+.hero-copy {
+  max-width: min(100%, 600px);
 }
 
 .vision-heading {
   font: bold clamp(34px, 4vw, 56px) / 1.08 Georgia, serif;
   letter-spacing: -0.035em;
-  margin: 18px 0 20px;
+  margin: 16px 0 18px;
   color: var(--ink);
 }
 
 .mission-lead {
-  font: italic 600 clamp(14.5px, 1.15vw, 17px) / 1.45 Georgia, serif;
+  font: italic 600 clamp(15.5px, 1.3vw, 19px) / 1.45 Georgia, serif;
   letter-spacing: -0.01em;
-  margin: 14px max(5.5%, 24px) 0 0;
-  color: #102e47dd;
+  margin: 0 0 14px;
+  padding-left: 16px;
+  border-left: 4px solid var(--red);
+  color: #102e47;
   max-width: 44ch;
-  text-align: right;
 }
 
 .hero-tagline {
@@ -900,7 +779,7 @@ const valueDetails = [
   position: relative;
   height: 360vh;
   padding: 0 !important;
-  background: var(--paper);
+  background: #f6e6c4;
 }
 
 .commitments-journey.is-reduced {
@@ -913,7 +792,7 @@ const valueDetails = [
   height: calc(100vh - 82px);
   min-height: 580px;
   overflow: hidden;
-  background: var(--paper);
+  background: linear-gradient(180deg, #fae9cb 0%, #f6e6c4 62%, #ebdeb4 100%);
   display: flex;
   align-items: stretch;
 }
@@ -1197,7 +1076,7 @@ const valueDetails = [
   position: relative;
   overflow: hidden;
   padding: 84px 0;
-  background: var(--paper);
+  background: linear-gradient(180deg, #fae9cb 0%, #f6e6c4 62%, #ebdeb4 100%);
 }
 
 .values-section::before {
@@ -1310,7 +1189,9 @@ const valueDetails = [
 .value-media-word {
   display: block;
   font-family: "Norwester", "Arial Narrow", Impact, sans-serif;
-  font-weight: 400;
+  font-weight: 900;
+  -webkit-text-stroke: 0.028em currentColor;
+  paint-order: stroke fill;
   font-size: clamp(32px, 3vw, 44px);
   line-height: 1.05;
   letter-spacing: 0.04em;
@@ -1401,7 +1282,7 @@ const valueDetails = [
   position: relative;
   overflow: hidden;
   padding: 84px 0 64px;
-  background: var(--paper);
+  background: linear-gradient(180deg, #fae9cb 0%, #f6e6c4 62%, #ebdeb4 100%);
 }
 
 .voices-section::before {
@@ -1429,19 +1310,42 @@ const valueDetails = [
 }
 
 .voice-story {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: clamp(28px, 5vw, 64px);
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 252, 244, 0.88);
   backdrop-filter: blur(4px);
   border: 1px solid rgba(16, 46, 71, 0.12);
   border-radius: 26px;
   padding: clamp(26px, 3.5vw, 44px);
 }
 
+.voice-story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/voices/quote-batik.webp");
+  background-repeat: repeat;
+  background-size: 320px auto;
+  opacity: 0.085;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.voice-story:first-child::before {
+  background-image: url("/voices/quote-batik-1.webp");
+}
+
+.voice-story > * {
+  position: relative;
+  z-index: 1;
+}
+
 .voice-story:nth-child(2n) {
-  background: rgba(255, 243, 214, 0.76);
+  background: rgba(255, 245, 222, 0.88);
 }
 
 .polaroid-wrap {
@@ -1556,7 +1460,7 @@ const valueDetails = [
   position: relative;
   overflow: hidden;
   padding: 36px 0 92px;
-  background: var(--paper);
+  background: linear-gradient(180deg, #fae9cb 0%, #f6e6c4 62%, #ebdeb4 100%);
 }
 
 .mission-cta-wrap::before {
@@ -1778,24 +1682,18 @@ const valueDetails = [
 
 /* Responsive */
 @media (max-width: 860px) {
-  .mission-hero-grid {
-    grid-template-columns: 1fr;
-    padding-left: 5.5%;
-    padding-right: 5.5%;
+  .mission-hero {
+    min-height: 0;
+    padding: 44px 0 56px;
   }
 
-  .hero-batik-col {
-    margin-top: 8px;
-    align-items: center;
-  }
-
-  .hero-batik-interactive {
-    width: min(100%, 420px);
-  }
-
-  .mission-lead {
-    margin: 14px 0 0;
-    text-align: center;
+  .mission-hero::after {
+    background: linear-gradient(
+      180deg,
+      rgba(250, 233, 203, 0.9) 0%,
+      rgba(246, 230, 196, 0.82) 65%,
+      rgba(246, 230, 196, 0.65) 100%
+    );
   }
 
   .journey-sticky {
