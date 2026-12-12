@@ -18,49 +18,11 @@
       imagesizes="(max-width: 920px) calc(100vw - 90px), 480px"
       fetchpriority="high"
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Oswald:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400;1,6..72,700&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Oswald:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,700;1,6..72,400;1,6..72,700&display=swap"
-      />
-    </noscript>
     <style>
-      /* Prevent footer layout shift before async History component mounts, and match webfont metrics */
+      /* Prevent footer layout shift before async History component mounts */
       #app > main {
         min-height: 100vh;
         min-height: 100dvh;
-      }
-      @font-face {
-        font-family: "NewsreaderFallback";
-        src: local("Georgia"), local("Times New Roman");
-        size-adjust: 95%;
-        ascent-override: 98%;
-        descent-override: 26%;
-        line-gap-override: 0%;
-      }
-      @font-face {
-        font-family: "OswaldFallback";
-        src: local("Arial"), local("Helvetica Neue");
-        size-adjust: 80%;
-        ascent-override: 118%;
-        descent-override: 25%;
-        line-gap-override: 0%;
-      }
-      @font-face {
-        font-family: "UnifrakturFallback";
-        src: local("Georgia"), local("Times New Roman");
-        size-adjust: 98%;
-        ascent-override: 96%;
-        descent-override: 24%;
-        line-gap-override: 0%;
       }
     </style>
   </head>

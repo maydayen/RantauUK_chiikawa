@@ -278,7 +278,7 @@ const totalLabel = computed(() =>
       <p>{{ data.footer.text }}</p>
     </div>
   </footer>
-  <dialog ref="dialog" :class="{ 'ticket-dialog': isTickets || isVolunteer || isStall }" aria-labelledby="title">
+  <dialog ref="dialog" class="ticket-dialog" aria-labelledby="title">
     <!-- Ticket reservation modal -->
     <template v-if="isTickets">
       <button aria-label="Close" class="close ticket-close" @click="dialog.close()">×</button>
@@ -333,17 +333,18 @@ const totalLabel = computed(() =>
     <!-- Volunteer modal -->
     <template v-else-if="isVolunteer">
       <button aria-label="Close" class="close ticket-close" @click="dialog.close()">×</button>
+      <div class="ticket-bunting" aria-hidden="true"></div>
       <small class="ticket-kicker">GOTONG-ROYONG</small>
       <h3 id="title" class="ticket-title">Volunteer with Rantau UK</h3>
       <p class="ticket-sub">
         Join the 120-strong festival crew, mentor a new student, or help on the
         helpline rota.
       </p>
-      <template v-if="done" role="status">
+      <div v-if="done" role="status" class="demo-done-card">
         <b>Demo complete</b>
         <p>{{ choice }}</p>
-        No signup was sent. No personal details were stored.
-      </template>
+        <span>No signup was sent. No personal details were stored.</span>
+      </div>
       <form v-else @submit.prevent="confirmVolunteer">
         <b class="field-label">Your name</b>
         <input
@@ -379,17 +380,18 @@ const totalLabel = computed(() =>
     <!-- Stall application modal -->
     <template v-else-if="isStall">
       <button aria-label="Close" class="close ticket-close" @click="dialog.close()">×</button>
+      <div class="ticket-bunting" aria-hidden="true"></div>
       <small class="ticket-kicker stall-kicker">JALAN MAKAN &amp; CRAFT ROW</small>
       <h3 id="title" class="ticket-title">Apply for a festival stall</h3>
       <p class="ticket-sub">
         60 stalls planned for Festival Rantau 2027 — food from all 13 states,
         batik, books and crafts.
       </p>
-      <template v-if="done" role="status">
+      <div v-if="done" role="status" class="demo-done-card">
         <b>Demo complete</b>
         <p>{{ choice }}</p>
-        No application was sent. No personal details were stored.
-      </template>
+        <span>No application was sent. No personal details were stored.</span>
+      </div>
       <form v-else @submit.prevent="confirmStall">
         <b class="field-label">Stall or kitchen name</b>
         <input
@@ -420,31 +422,38 @@ const totalLabel = computed(() =>
       </form>
     </template>
     <template v-else>
-      <button aria-label="Close" class="close" @click="dialog.close()">×</button>
-      <small>Rantau UK · Demo</small>
-      <h3 id="title">{{ action }}</h3>
+      <button aria-label="Close" class="close ticket-close" @click="dialog.close()">×</button>
+      <div class="ticket-bunting" aria-hidden="true"></div>
+      <small class="ticket-kicker">Rantau UK · Demo</small>
+      <h3 id="title" class="ticket-title">{{ action }}</h3>
       <template v-if="member"
         ><b>{{ member.role }}</b>
         <p>{{ member.hometown }} → {{ member.uk_base }}</p>
         <p>{{ member.bio }}</p>
         <blockquote>“{{ member.quote }}”</blockquote></template
       >
-      <p v-else-if="action === 'Social media'">
+      <p v-else-if="action === 'Social media'" class="ticket-sub">
         These fictional handles are for the hackathon demo only.
       </p>
-      <div v-else-if="done" role="status">
+      <div v-else-if="done" role="status" class="demo-done-card">
         <b>Demo complete</b>
         <p>{{ choice }}</p>
-        No booking or application was sent. No payment was taken.
+        <span>No booking or application was sent. No payment was taken.</span>
       </div>
       <form v-else @submit.prevent="done = true">
-        <label
-          >{{ options === a.chapters ? "Your chapter" : "Choose an option"
-          }}<select v-model="choice">
-            <option v-for="o in options" :key="o">{{ o }}</option>
-          </select></label
+        <p class="ticket-sub">
+          Free network access across 7 UK chapters, event updates, and welfare support.
+        </p>
+        <b class="field-label">{{
+          options === a.chapters ? "Your chapter" : "Choose an option"
+        }}</b>
+        <select
+          v-model="choice"
+          :aria-label="options === a.chapters ? 'Your chapter' : 'Choose an option'"
         >
-        <p>Preview only. No personal details or payment needed.</p>
+          <option v-for="o in options" :key="o">{{ o }}</option>
+        </select>
+        <p class="ticket-note">Preview only. No personal details or payment needed.</p>
         <button class="btn">Confirm demo →</button>
       </form>
     </template>
@@ -500,6 +509,17 @@ const totalLabel = computed(() =>
   border: 1.5px solid rgba(16, 46, 71, 0.16);
   box-shadow: 0 24px 60px rgba(16, 46, 71, 0.28);
   color: var(--ink);
+}
+
+.ticket-dialog::backdrop {
+  background: rgba(12, 26, 44, 0.62);
+  backdrop-filter: blur(5px);
+}
+
+.ticket-dialog :deep(.demo-alert) {
+  background: #f6ead0;
+  border: 1px dashed rgba(16, 46, 71, 0.24);
+  margin: 14px 0 10px;
 }
 
 .ticket-bunting {
@@ -700,7 +720,33 @@ const totalLabel = computed(() =>
 .ticket-note {
   font: 12px / 1.4 Arial, sans-serif;
   color: rgba(16, 46, 71, 0.65);
-  margin: 0 0 12px;
+  margin: 14px 0 12px;
   text-align: center;
+}
+
+.demo-done-card {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #f6ead0;
+  border: 1px dashed rgba(16, 46, 71, 0.25);
+  font: 14px / 1.5 Arial, sans-serif;
+}
+
+.demo-done-card b {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.demo-done-card p {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--red);
+}
+
+.ticket-dialog form .btn {
+  width: 100%;
+  justify-content: center;
 }
 </style>

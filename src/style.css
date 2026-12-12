@@ -1340,7 +1340,7 @@ html {
 .ticket-testimonials cite {
   display: block;
   margin-top: 8px;
-  font: normal 0.8rem/1 sans-serif;
+  font: normal 0.8rem/1 Arial, sans-serif;
   letter-spacing: 0.5px;
   color: var(--gold);
 }

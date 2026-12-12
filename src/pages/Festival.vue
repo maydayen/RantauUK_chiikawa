@@ -1,5 +1,6 @@
 <script setup>
 import data from "../../contents.json";
+import HistoryBatik from "../HistoryBatik.vue";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 const f = data.flagship_event;
 const day = ref(0);
@@ -195,6 +196,7 @@ function pickSize() {
   return "small";
 }
 function popCracker(e) {
+  if (e.target.closest(".tickets")) return;
   const section = e.currentTarget;
   const r = section.getBoundingClientRect();
   const color = crackerColors[Math.floor(Math.random() * crackerColors.length)];
@@ -229,7 +231,7 @@ function popCracker(e) {
 }
 </script>
 <template>
-  <section id="festival" class="dark" @click="popCracker">
+  <div class="festival-page" @click="popCracker">
     <div class="cracker-layer" aria-hidden="true">
       <span
         v-for="c in crackers"
@@ -250,6 +252,7 @@ function popCracker(e) {
         ></i>
       </span>
     </div>
+  <section id="festival" class="dark">
     <div class="wrap">
       <small><i></i>{{ f.edition }} · {{ f.dates.display }}</small>
       <h1>{{ f.name }}</h1>
@@ -418,9 +421,10 @@ function popCracker(e) {
       </div>
     </div>
   </section>
-  <div class="wrap decor-divider" aria-hidden="true"></div>
-  
-  <div class="wrap tickets" id="tickets">
+  <section class="festival-backdrop">
+    <div class="wrap decor-divider" aria-hidden="true"></div>
+    <div class="wrap tickets" id="tickets">
+      <HistoryBatik />
     <h3>Festival tickets</h3>
     <div class="ticket-sheet">
       <button
@@ -528,27 +532,109 @@ function popCracker(e) {
         {{ cta.label }} →
       </button>
     </div>
-    <div class="ticket-testimonials">
-      <small><i></i>From the network</small>
-      <h2>Voices from the networks</h2>
-      <div class="split">
-        <blockquote v-for="t in data.optional_extras.testimonials" :key="t.name">
-          “{{ t.quote }}”<cite>{{ t.name }} · {{ t.context }}</cite>
-        </blockquote>
-      </div>
-    </div>
   </div>
   <div class="wrap decor-divider" aria-hidden="true"></div>
+  </section>
+  </div>
 </template>
 
 <style scoped>
+.festival-page {
+  position: relative;
+}
+
+.festival-page > .cracker-layer {
+  z-index: 4;
+}
+
+#festival {
+  position: relative;
+  overflow: clip;
+  margin-top: -120px;
+  padding-top: calc(120px + 64px);
+  background: #0d1d31;
+}
+
+@media (max-width: 510px) {
+  .festival-page {
+  position: relative;
+}
+
+.festival-page > .cracker-layer {
+  z-index: 4;
+}
+
+#festival {
+    margin-top: -105px;
+    padding-top: calc(105px + 48px);
+  }
+}
+
+:global(body:has(#festival) .notice) {
+  color: #f8f0da;
+}
+
+#festival::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/festival-batik-dark.webp");
+  background-repeat: repeat;
+  background-size: 420px auto;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#festival > * {
+  position: relative;
+  z-index: 1;
+}
+
+#festival .line b {
+  color: var(--gold);
+}
+
+.festival-backdrop {
+  position: relative;
+  overflow: clip;
+  padding: 12px 0 36px;
+  background: #0d1d31;
+}
+
+.festival-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/images/festival-batik-dark.webp");
+  background-repeat: repeat;
+  background-size: 420px auto;
+  opacity: 0.09;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.festival-backdrop > * {
+  position: relative;
+  z-index: 1;
+}
+
 .tickets {
-  background: linear-gradient(180deg, #fffdf8 0%, #fbf2de 100%);
+  position: relative;
+  overflow: clip;
+  background:
+    radial-gradient(60% 34% at 50% 0%, #fbf3dd, transparent 70%),
+    linear-gradient(180deg, #f8f0da, #f4ecd6 55%, #efe4c9 100%);
   border: 1px solid rgba(16, 46, 71, 0.14);
   border-radius: 26px;
   padding: clamp(28px, 4vw, 48px);
   margin-bottom: 72px;
-  box-shadow: 0 18px 44px rgba(16, 46, 71, 0.06);
+  box-shadow: 0 18px 44px rgba(16, 46, 71, 0.18);
+}
+
+.tickets > :not(.corak) {
+  position: relative;
+  z-index: 1;
 }
 
 .tickets h3 {
@@ -776,65 +862,8 @@ function popCracker(e) {
   justify-content: center;
 }
 
-/* Voices from the networks */
-.ticket-testimonials {
-  margin-top: 40px;
-  padding-top: 32px;
-  border-top: 1px dashed rgba(16, 46, 71, 0.22);
-}
-
-.ticket-testimonials small {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: 700 11px / 1 Arial, sans-serif;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--red);
-}
-
-.ticket-testimonials small i {
-  display: inline-block;
-  width: 18px;
-  height: 2px;
-  background: var(--red);
-}
-
-.ticket-testimonials h2 {
-  font-family: Georgia, serif;
-  font-size: clamp(24px, 2.6vw, 32px);
-  color: var(--ink);
-  margin: 8px 0 20px;
-}
-
-.ticket-testimonials .split {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.ticket-testimonials blockquote {
-  margin: 0;
-  padding: 20px 22px;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(16, 46, 71, 0.12);
-  border-left: 4px solid var(--gold);
-  border-radius: 16px;
-  font: italic 16px / 1.55 Georgia, serif;
-  color: var(--ink);
-}
-
-.ticket-testimonials cite {
-  font-style: normal;
-  font: 700 12px / 1.4 Arial, sans-serif;
-  letter-spacing: 0.5px;
-  color: rgba(16, 46, 71, 0.72);
-  margin-top: 12px;
-}
-
 @media (max-width: 960px) {
-  .ticket-sheet,
-  .ticket-testimonials .split {
+  .ticket-sheet {
     grid-template-columns: 1fr;
   }
 }

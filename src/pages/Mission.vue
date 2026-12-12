@@ -1195,9 +1195,9 @@ const valueDetails = [
 
 .value-media-word {
   display: block;
-  font-family: "Norwester", "Arial Narrow", Impact, sans-serif;
+  font-family: Georgia, serif;
   font-weight: 900;
-  -webkit-text-stroke: 0.028em currentColor;
+  -webkit-text-stroke: 0.024em currentColor;
   paint-order: stroke fill;
   font-size: clamp(32px, 3vw, 44px);
   line-height: 1.05;

@@ -426,7 +426,8 @@ onBeforeUnmount(() => {
     radial-gradient(60% 34% at 50% 0%, #fbf3dd, transparent 70%),
     linear-gradient(180deg, #f8f0da, #f4ecd6 55%, #efe4c9 100%);
   color: #33271b;
-  padding: 34px 0 40px;
+  margin-top: -120px;
+  padding: calc(120px + 24px) 0 40px;
   /* clip both axes so the decorative layers never bleed outside the
      section and re-clip on every compositor pass */
   overflow: clip;
@@ -722,7 +723,7 @@ onBeforeUnmount(() => {
   margin: 0 0 12px;
 }
 .body {
-  font: 16px/1.65 Georgia, serif;
+  font: 16px/1.65 Arial, sans-serif;
   color: #33271b;
   margin: 0 auto;
   max-width: 62ch;
