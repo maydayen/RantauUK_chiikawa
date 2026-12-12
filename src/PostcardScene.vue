@@ -34,7 +34,7 @@ watch(
 const labels = [
   "A timber rumah kampung among paddy fields and coconut palms",
   "Petronas Twin Towers and Big Ben across a river at dusk",
-  "Mount Kinabalu rising above the misty Sabah rainforest",
+  "South Peak of Mount Kinabalu above clouds at sunrise",
   "A wau bulan above a Malaysian fishing village",
 ];
 const skies = [
@@ -180,8 +180,8 @@ const skies = [
       </defs>
       <rect width="400" height="410" fill="url(#scene-sky)" />
       <circle
-        :cx="[277, 198, 124, 308][page]"
-        :cy="[112, 169, 118, 103][page]"
+        :cx="[277, 198, 106, 308][page]"
+        :cy="[112, 169, 98, 103][page]"
         :r="page === 1 ? 77 : 61"
         fill="#ffdb83"
       />
@@ -394,70 +394,34 @@ const skies = [
       </g>
       <!-- Granite pinnacles and layers of montane forest -->
       <g v-else-if="page === 2">
-        <path
-          d="M0 221L74 148L116 169L188 144L240 178L345 123L400 171V298H0Z"
-          fill="#b7908a"
-        />
-        <path
-          d="M-5 243L55 204L80 167L109 155L133 114L142 139L161 123L175 96L181 110L193 101L210 52L220 94L231 112L240 79L251 61L260 92L270 75L289 133L307 145L313 125L327 160L347 165L367 200L411 206V300H0Z"
-          fill="#445875"
-        />
-        <path
-          d="M3 244L80 167L109 155L133 114L107 183L140 152L121 185L175 96L163 152L193 101L210 52L193 165L224 124L251 61L233 161L270 75L264 167L284 199L226 178L167 239L126 215Z"
-          fill="#a497a2"
-        />
-        <path
-          d="M66 188L109 155L133 114L106 169ZM129 176L175 96L169 125ZM165 155L210 52L190 119ZM222 139L251 61L245 101ZM254 134L270 75L265 114Z"
-          fill="#f8bf96"
-        />
-        <path
-          d="M92 216L134 173L142 182L196 133L174 190L209 149L199 206L239 167L232 218L259 202L276 145L314 192L334 177L410 229V320H0V251Z"
-          fill="#365673"
-        />
-        <path
-          d="M0 216Q72 227 145 259L231 232L248 240L400 187V350H0Z"
-          fill="#567e8b"
-        />
-        <g class="mist">
-          <use
-            href="#haze"
-            transform="translate(-32 215) scale(1.5 .62)"
-            opacity=".72"
-          />
-        </g>
+        <!-- Dawn above the cloud layer, looking along South Peak's granite ridge. -->
+        <path fill="#80788a" d="M0 153L38 141L51 142L75 135L115 140L144 135L187 144L260 158L329 149L400 154V309H0Z"/>
+        <path fill="#637392" d="M0 172L85 156L109 161L180 157L267 171L400 160V338H0Z"/>
         <g class="mist far">
-          <use
-            href="#haze"
-            transform="translate(178 245) scale(1.4 .57)"
-            opacity=".84"
-          />
+          <path fill="#d3c2bd" d="M-35 170Q4 147 29 159Q62 142 99 163Q131 152 175 173L81 170L55 176ZM218 182Q259 156 296 170Q334 144 362 162Q401 145 440 166V184Z"/>
+          <path fill="#fff0ce" d="M-25 162Q-1 150 17 157Q34 144 59 154Q79 151 98 163L38 157ZM283 170Q314 150 336 158Q362 139 392 159L343 161Z"/>
         </g>
-        <path
-          d="M0 234L41 225L87 249L129 251L220 296L291 267L329 271L400 243V355H0Z"
-          fill="#29666d"
-        />
-        <path d="M0 265Q119 311 206 300T400 267V377H0Z" fill="#75a99a" />
-        <path
-          d="M0 300L73 292L158 333L246 302L290 315L345 269L400 266V410H0Z"
-          fill="#195356"
-        />
-        <g
-          v-for="i in 39"
-          :key="i"
-          :transform="
-            'translate(' +
-            (i * 11 - 16) +
-            ' ' +
-            (278 + Math.sin(i * 0.41) * 12 + Math.sin(i * 0.083) * 58) +
-            ')'
-          "
-        >
-          <path
-            :d="'M-17 91L-8 14Q-23 7-9-4Q-4 -19 6-7Q20-7 12 10L6 12L20 99Z'"
-            :fill="i % 2 ? '#165154' : '#1f6160'"
-          />
+        <path fill="#a7a4b2" d="M0 207Q25 186 53 195Q90 174 125 203L231 210Q289 169 326 192Q366 171 400 180V370H0Z"/>
+        <g class="mist">
+          <path fill="#f9debf" d="M-52 213Q-12 183 12 201Q36 173 67 195Q90 178 125 205L49 201L32 211ZM275 208Q307 182 341 196Q380 167 427 191L373 192L343 204ZM-40 266Q-1 233 22 246Q41 222 85 242L128 262L57 251L14 269Z"/>
+          <path fill="#797f99" d="M-40 231L18 215L87 211L45 222L69 224ZM-28 287L16 275L69 261L104 270L8 285Z"/>
         </g>
-        <path d="M0 295Q176 413 400 303V419H0Z" fill="#103b42" />
+        <path fill="#25283e" d="M0 330L37 311L64 278L87 268L97 230L104 225L109 205L116 207L121 190L134 178L141 179L153 167L159 164L171 136L189 110L194 105L199 114L213 131L218 134L229 144L238 145L242 149L267 157L287 167L309 174L400 211V410H0Z"/>
+        <path fill="#c35630" d="M0 330L37 311L64 278L87 268L97 230L104 225L109 205L116 207L121 190L134 178L141 179L153 167L159 164L171 136L189 110L194 105L182 146L180 164L170 198L167 225L143 264L107 286Z"/>
+        <path fill="#ff9b47" d="M50 300L64 278L87 268ZM93 263L109 205L107 235ZM113 241L121 190L134 178L125 206ZM121 256L153 167L144 210L158 179ZM146 218L171 136L194 105L173 151L174 164L164 178L163 191Z"/>
+        <path fill="#743637" d="M69 302L119 220L97 270L148 201L112 270L163 212L139 263ZM158 206L177 152L166 204Z"/>
+        <path fill="#141d30" d="M194 105L204 150L221 172L217 152L253 181L206 211L161 243L178 200L186 151L195 136Z"/>
+        <path fill="#424359" d="M225 151L285 182L400 216V246L347 220L267 192L293 208Z"/>
+        <path fill="#86403a" d="M0 337L80 295L151 254L216 196L242 181L264 194L281 212L305 223L273 234L290 247L211 282L119 309Z"/>
+        <path fill="#e97a39" d="M0 337L85 288L121 275L68 306L165 250L234 187L204 225L241 202L197 243L255 213L229 238L271 224L206 260L124 285L151 268ZM242 181L248 204L270 218L262 197Z"/>
+        <path fill="#ad5238" d="M0 337L93 306L234 259L170 291L283 264L256 283L371 267L325 288L400 281V301L285 310L216 331L335 322L400 335V410H0Z"/>
+        <path fill="#393347" d="M0 376L139 322L66 340L252 291L192 315L342 285L400 289L289 307L183 344L316 325L400 301V343L236 362L116 410H0Z"/>
+        <path fill="#f59650" d="M0 359L144 305L78 337L201 306L72 352ZM0 406L171 344L136 362L235 340L80 393ZM184 390L292 349L368 347L275 366ZM280 406L400 359V377Z"/>
+        <path fill="#20263c" d="M0 384L109 352L70 371L167 345L35 394ZM81 410L203 366L168 390L274 372L210 410ZM313 410L400 373V410Z"/>
+        <g fill="none" stroke-width="1.3">
+          <path stroke="#ffbc6e" d="M182 133L167 169L159 177M147 192L136 222L111 258M103 241L89 269M198 237L237 201M166 267L203 245M49 328L114 305M168 294L229 273M5 368L77 344M182 327L233 309M275 339L364 327M34 407L99 382"/>
+          <path stroke="#151e33" d="M195 123L216 172M182 170L174 219M253 168L311 193M280 196L373 227M293 220L393 242M317 241L394 252M120 312L174 290M15 351L73 332M211 355L289 332"/>
+        </g>
       </g>
       <!-- Wau bulan over the coast -->
       <g v-else>
@@ -544,7 +508,7 @@ const skies = [
       </g>
       <!-- Foreground botanical cutouts -->
       <g
-        v-for="side in [0, 1]"
+        v-for="side in page === 2 ? [] : [0, 1]"
         :key="side"
         :transform="
           side ? 'translate(408 430) scale(-1 1)' : 'translate(-6 429)'
@@ -561,13 +525,6 @@ const skies = [
           />
         </g>
       </g>
-      <path
-        v-if="page === 2"
-        d="M44 353Q170 385 395 350"
-        stroke="#173f39"
-        fill="none"
-        stroke-width="6"
-      />
     </svg>
   </button>
 </template>
