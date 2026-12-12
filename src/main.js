@@ -5,8 +5,7 @@ import "./style.css";
 
 const pages = import.meta.glob("./pages/*.vue");
 const routes = Object.entries({
-  home: "Home",
-  about: "About us",
+  home: "About",
   history: "History",
   mission: "Our mission",
   committee: "Committee",
@@ -18,7 +17,10 @@ const routes = Object.entries({
   return {
     path,
     name,
-    alias: path + "index.html",
+    alias:
+      name === "home"
+        ? ["/index.html", "/about/", "/about/index.html"]
+        : path + "index.html",
     component: pages["./pages/" + file + ".vue"],
     meta: { title },
   };
@@ -31,7 +33,7 @@ const router = createRouter({
   },
 });
 router.beforeEach((to) => {
-  const legacy = to.hash.slice(1);
+  const legacy = to.hash === "#about" ? "home" : to.hash.slice(1);
   if (to.name === "home" && routes.some((r) => r.name === legacy))
     return { name: legacy, replace: true };
 });

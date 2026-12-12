@@ -1,0 +1,219 @@
+<script setup>
+import data from "../contents.json";
+</script>
+<template>
+  <figure
+    aria-label="Two rhinoceros hornbills perched together on a Malaysian postage stamp"
+  >
+    <svg viewBox="0 0 430 500" aria-hidden="true">
+      <defs>
+        <mask id="teeth">
+          <rect width="430" height="500" fill="white" />
+          <g v-for="j in [0, 1]" :key="j">
+            <circle
+              v-for="n in 25"
+              :key="n"
+              :cx="j * 430"
+              :cy="n * 20 - 10"
+              r="6"
+            />
+            <circle
+              v-for="n in 22"
+              :key="'h' + n"
+              :cx="n * 19.54 - 10"
+              :cy="j * 500"
+              r="6"
+            />
+          </g>
+        </mask>
+        <linearGradient id="bill">
+          <stop stop-color="#f58b19" />
+          <stop offset=".7" stop-color="#fff6ce" />
+        </linearGradient>
+        <linearGradient id="horn" x2="1" y2=".2">
+          <stop stop-color="#b73718" />
+          <stop offset=".6" stop-color="#fa7412" />
+          <stop offset="1" stop-color="#ffc62b" />
+        </linearGradient>
+        <clipPath id="frame"><rect width="390" height="460" /></clipPath>
+        <g id="leaflet">
+          <path fill="currentColor" d="M0 0Q-73-79 9-177Q73-53 0 0" />
+          <path stroke="#153f38" fill="none" stroke-width="2" d="M0 0L9-170" />
+          <path
+            v-for="i in 7"
+            :key="i"
+            :d="'M' + i + ' ' + -i * 17 + 'l-29-34m29 34l30-26'"
+            fill="none"
+            stroke="#09483a"
+            stroke-width="2"
+          />
+        </g>
+        <g id="pair">
+          <path
+            fill="#fff1c6"
+            d="M-27-4L-43 138Q-24 160-2 142Q19 163 31 140L18-4Z"
+          />
+          <path fill="#201930" d="M-35 55Q-3 68 23 57L28 100Q-5 111-39 96Z" />
+          <path
+            stroke="#c5986e"
+            stroke-width="6"
+            fill="none"
+            d="M12-21L15 0q10-3 13 10M25-19L30 0q10 0 10 11"
+          />
+          <path
+            fill="#241937"
+            d="M-53-8Q-90-79-39-138C-59-244 47-229 39-175C28-137 15-148 41-105C72-33 10 45-53-8"
+          />
+          <path
+            fill="#473163"
+            d="M-45-12Q-95-94-34-132Q28-120 4-49Q-4-22-45-12"
+          />
+          <path
+            d="M-53 -108q14 22 28 4q5 25 28 3"
+            stroke="#251a37"
+            fill="none"
+            stroke-width="4"
+          />
+          <path
+            d="M-53 -94q14 22 28 4q5 25 28 3"
+            stroke="#251a37"
+            fill="none"
+            stroke-width="4"
+          />
+          <path
+            d="M-53 -80q14 22 28 4q5 25 28 3"
+            stroke="#251a37"
+            fill="none"
+            stroke-width="4"
+          />
+          <path
+            d="M-53 -66q14 22 28 4q5 25 28 3"
+            stroke="#251a37"
+            fill="none"
+            stroke-width="4"
+          />
+          <path
+            d="M-53 -52q14 22 28 4q5 25 28 3"
+            stroke="#251a37"
+            fill="none"
+            stroke-width="4"
+          />
+          <circle cx="9" cy="-177" r="19" fill="#d55320" />
+          <path
+            d="M0-175q4-19 17-5"
+            stroke="#211832"
+            stroke-width="5"
+            fill="none"
+          />
+          <path d="M29-199Q111-222 149-147Q94-179 33-161Z" fill="url(#bill)" />
+          <path
+            d="M36-176q60-24 108 25"
+            stroke="#542119"
+            fill="none"
+            stroke-width="3"
+          />
+          <path
+            d="M-10-206C-5-248 71-231 52-289C101-266 80-191 9-191Q-6-191-10-206"
+            fill="url(#horn)"
+          />
+        </g>
+      </defs>
+      <rect width="430" height="500" fill="#fffdf0" mask="url(#teeth)" />
+      <g transform="translate(20 20)" clip-path="url(#frame)">
+        <rect width="390" height="460" fill="#006656" />
+        <g v-for="n in 7" :key="n">
+          <use
+            href="#leaflet"
+            :transform="
+              'translate(0 ' + n * 82 + ') rotate(' + (40 + n * 6) + ')'
+            "
+            :color="['#103e38', '#54a66c', '#0b5246'][n % 3]"
+          />
+          <use
+            href="#leaflet"
+            :transform="
+              'translate(390 ' +
+              (n - 1) * 80 +
+              ') rotate(' +
+              (-45 - n * 5) +
+              ')'
+            "
+            :color="['#268064', '#073e36', '#8bc864'][n % 3]"
+          />
+        </g>
+        <path
+          d="M-5 237Q154 241 403 356"
+          fill="none"
+          stroke="#684357"
+          stroke-width="23"
+        />
+        <use href="#pair" transform="translate(117 259) scale(.84)" />
+        <use
+          href="#pair"
+          transform="translate(293 312) rotate(-13) scale(-.67 .67)"
+        />
+        <circle
+          v-for="i in 12"
+          :key="'berry' + i"
+          :cx="((i * 43) % 77) + 263"
+          :cy="((i * 17) % 53) + 46"
+          r="5"
+          fill="#ff642d"
+        />
+        <text x="22" y="435" fill="#fff3d9" font-size="23" letter-spacing="5">
+          {{ data.about.name.toUpperCase() }}
+        </text>
+        <text x="300" y="435" fill="#fff3d9" font-size="26">
+          {{ data.about.founded }}
+        </text>
+      </g>
+    </svg>
+    <svg
+      class="cancel"
+      viewBox="0 0 210 110"
+      stroke="currentColor"
+      fill="none"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <circle cx="155" cy="55" r="48" />
+      <circle cx="155" cy="55" r="42" />
+      <path
+        v-for="i in 4"
+        :key="i"
+        :d="'M2 ' + (21 + i * 13) + 'q29-15 58 0t60 0'"
+      />
+      <g
+        fill="currentColor"
+        stroke="none"
+        text-anchor="middle"
+        font-family="Georgia"
+      >
+        <text x="155" y="51" font-size="14">RANTAU UK</text>
+        <text x="155" y="73" font-size="22">{{ data.about.founded }}</text>
+      </g>
+    </svg>
+  </figure>
+</template>
+<style scoped>
+figure {
+  position: relative;
+  width: 88%;
+  max-width: 340px;
+  justify-self: center;
+  transform: rotate(7deg);
+  margin: 0;
+}
+figure > svg:first-child {
+  filter: drop-shadow(2px 8px 7px #472e1633);
+}
+.cancel {
+  position: absolute;
+  width: 60%;
+  bottom: -7%;
+  left: -31%;
+  color: #843a2b;
+  transform: rotate(-17deg);
+  opacity: 0.8;
+}
+</style>

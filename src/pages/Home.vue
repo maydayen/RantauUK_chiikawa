@@ -1,323 +1,300 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
-import Heritage from "../Heritage.vue";
+import { ref } from "vue";
 import data from "../../contents.json";
-const a = data.about;
-const hero = ref(null);
-const trip = ref(0),
-  look = ref(0),
-  away = ref(false),
-  paused = ref(false);
-const festival = data.flagship_event;
-let visible, motion, scrollFrame;
-function scrollArt() {
-  if (scrollFrame) return;
-  scrollFrame = requestAnimationFrame(() => {
-    scrollFrame = 0;
-    const rect = hero.value.getBoundingClientRect();
-    const value = Math.max(
-      0,
-      Math.min(1, (120 - rect.top) / (rect.height * 0.64)),
-    );
-    trip.value = motion.matches || paused.value ? Number(value > 0.52) : value;
-  });
-}
-const facts = ref(null);
-const progress = ref(1);
-let frame, observer;
-onMounted(() => {
-  motion = matchMedia("(prefers-reduced-motion: reduce)");
-  visible = new IntersectionObserver(
-    ([entry]) => (away.value = !entry.isIntersecting),
-  );
-  visible.observe(hero.value.querySelector(".stage"));
-  scrollArt();
-  window.addEventListener("scroll", scrollArt, { passive: true });
-  window.addEventListener("resize", scrollArt);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+import BatikEdges from "../BatikEdges.vue";
+import Postage from "../Postage.vue";
 
-  observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    const start = performance.now();
-    function count(time) {
-      progress.value =
-        1 - (1 - Math.min(1, Math.max(0, time - start) / 850)) ** 3;
-      if (progress.value < 1) frame = requestAnimationFrame(count);
-    }
-    frame = requestAnimationFrame(count);
-  });
-  observer.observe(facts.value);
-});
-onUnmounted(() => {
-  window.removeEventListener("scroll", scrollArt);
-  visible.disconnect();
-  window.removeEventListener("resize", scrollArt);
-  cancelAnimationFrame(scrollFrame);
-  observer?.disconnect();
-  cancelAnimationFrame(frame);
-});
-function display(value) {
-  if (value === "1998" || progress.value === 1) return value;
-  return value.replace(/[\d,]+/, (n) =>
-    Math.round(Number(n.replaceAll(",", "")) * progress.value).toLocaleString(
-      "en-GB",
-    ),
-  );
-}
-function tilt(event) {
-  if (
-    event.pointerType !== "mouse" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    return;
-  if (paused.value || away.value) return;
-  look.value = Math.round((event.clientY / innerHeight - 0.5) * 14);
-  const el = event.currentTarget;
-  const bounds = el.getBoundingClientRect();
-  el.style.setProperty(
-    "--shift",
-    ((event.clientX - bounds.left) / bounds.width - 0.5) * 12 + "px",
-  );
-}
+const a = data.about;
+const [opening, closing] = a.tagline.split(", ");
+const current = ref(0);
+const titles = [
+  a.full_name,
+  a.full_name_malay,
+  a.name,
+  "Key facts",
+  "Regional chapters",
+];
+const change = (step) =>
+  (current.value = (current.value + step + titles.length) % titles.length);
 </script>
 <template>
-  <div class="paper">
+  <div id="about" class="desk">
+    <BatikEdges />
     <div
-      ref="hero"
-      id="home"
-      class="wrap route"
-      :class="{ still: paused || away }"
-      @pointermove="tilt"
+      class="stack"
+      role="region"
+      aria-label="About Rantau UK postcards"
+      @keydown.left.prevent="change(-1)"
+      @keydown.right.prevent="change(1)"
     >
-      <div class="narrative">
-        <div class="intro">
-          <div class="copy">
-            <small><i></i>{{ a.full_name }}</small>
-            <h1>Far from home,<br /><em>close at heart.</em></h1>
-            <p>{{ a.summary }}</p>
-            <div class="actions">
-              <RouterLink class="btn red" to="/festival/"
-                >{{ a.hero_cta_primary.label }} <span>→</span></RouterLink
-              >
-              <RouterLink class="link" to="/join/">{{
-                a.hero_cta_secondary.label
-              }}</RouterLink>
-            </div>
+      <div class="envelope" aria-hidden="true"></div>
+      <div class="card">
+        <div class="message" aria-live="polite" aria-atomic="true">
+          <div
+            v-for="(title, index) in titles"
+            :key="title"
+            class="slide"
+            :inert="index !== current"
+            :aria-hidden="index !== current"
+          >
+            <small v-if="index === 0">{{ a.full_name }}</small>
+            <h1 v-if="index === 0">
+              {{ opening }},<br /><em>{{ closing }}</em>
+            </h1>
+            <h1 v-else class="sub">{{ title }}</h1>
+            <template v-if="index === 0">
+              <p>{{ a.summary }}</p>
+              <div class="links">
+                <RouterLink class="btn red" to="/festival/"
+                  >{{ a.hero_cta_primary.label }}
+                  <span aria-hidden="true">→</span></RouterLink
+                >
+                <RouterLink class="link" to="/join/">{{
+                  a.hero_cta_secondary.label
+                }}</RouterLink>
+              </div>
+            </template>
+            <p v-else-if="index === 1">{{ a.name_meaning }}</p>
+            <template v-else-if="index === 2"
+              ><p>{{ a.description }}</p>
+              <strong>{{ a.founded }} · {{ a.based_in }}</strong></template
+            >
+            <dl v-else-if="index === 3">
+              <div v-for="fact in a.key_facts" :key="fact.label">
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              </div>
+            </dl>
+            <ul v-else>
+              <li v-for="chapter in a.chapters" :key="chapter">
+                {{ chapter }}
+              </li>
+            </ul>
           </div>
-          <a
-            class="scroll"
-            href="#journey"
-            @click.prevent="hero.querySelector('#journey').scrollIntoView()"
-            >Follow the journey ↓</a
-          >
         </div>
-        <div class="chapter" id="journey">
-          <small>Malaysia to Britain</small>
-          <h2>The journey of <em>anak rantau</em></h2>
-          <p>{{ a.name_meaning }}</p>
-          <RouterLink class="link" to="/history/">Read our story →</RouterLink>
-        </div>
-        <div class="chapter">
-          <small>London · Since {{ a.founded }}</small>
-          <h2>A home away from <em>home.</em></h2>
-          <p>{{ a.description }}</p>
-          <RouterLink class="link" to="/about/"
-            >Explore our chapters →</RouterLink
-          >
+        <Postage class="print" />
+        <div class="pager">
+          <button aria-label="Previous postcard" @click="change(-1)">←</button>
+          <output>0{{ current + 1 }} <span>/ 05</span></output>
+          <button aria-label="Next postcard" @click="change(1)">→</button>
         </div>
       </div>
-      <div class="stage">
-        <Heritage :progress="trip" :look="look" />
-        <button
-          class="pause"
-          :aria-pressed="paused"
-          @click="
-            paused = !paused;
-            scrollArt();
-          "
-        >
-          {{ paused ? "Resume motion" : "Pause motion" }}
-        </button>
-      </div>
-    </div>
-    <div ref="facts" class="dark">
-      <div class="wrap stats">
-        <div v-for="fact in a.key_facts" :key="fact.label">
-          <b
-            ><span aria-hidden="true">{{ display(fact.value) }}</span
-            ><span class="sr-only">{{ fact.value }}</span></b
-          >{{ fact.label }}
-        </div>
-      </div>
-    </div>
-
-    <section class="wrap dispatch">
-      <div>
-        <small>Community voices</small>
-        <blockquote>
-          “{{ data.optional_extras.testimonials[0].quote }}”<cite
-            >{{ data.optional_extras.testimonials[0].name }} ·
-            {{ data.optional_extras.testimonials[0].context }}</cite
-          >
-        </blockquote>
-        <RouterLink class="link" to="/committee/"
-          >Meet our volunteers →</RouterLink
-        >
-      </div>
-      <div>
-        <small>{{ festival.dates.display }}</small>
-        <h2>{{ festival.name }}</h2>
-        <p>{{ festival.tagline }}</p>
-        <RouterLink class="link" to="/festival/"
-          >Plan your festival weekend →</RouterLink
-        >
-      </div>
-    </section>
-    <div class="invite">
-      <h2>Join Rantau UK</h2>
-      <p>{{ data.optional_extras.get_involved[0].body }}</p>
-      <RouterLink class="btn red" to="/join/">Become a member →</RouterLink>
     </div>
   </div>
 </template>
 <style scoped>
-.paper {
-  background:
-    url("/paper.svg") repeat,
-    var(--paper);
-}
-.route,
-.dispatch {
+.desk {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 46% 54%;
-  align-items: start;
+  place-items: center;
+  min-height: 100svh;
+  margin-top: -120px;
+  padding: clamp(198px, 25vh, 260px) 0 9vh;
+  background: radial-gradient(ellipse, #fbebcc 15%, #ebdeb5 62%, #9fcca9);
+  color: #153d35;
 }
-.intro,
-.chapter {
-  min-height: clamp(480px, 75svh, 890px);
+.desk:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url(/paper.svg);
+  opacity: 0.85;
+}
+.stack {
+  position: relative;
+  width: min(79%, 1140px);
+}
+.envelope {
+  position: absolute;
+  inset: -18% 1% -6%;
+  z-index: -3;
+  filter: drop-shadow(0 9px 10px #49291535);
+}
+.envelope:before,
+.envelope:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 25%, 49% 0, 51% 0, 100% 25%, 100% 100%, 0 100%);
+  background: url(/paper.svg), #ba864f;
+}
+.envelope:after {
+  inset: 9px 10px 0;
+  background: linear-gradient(150deg, #f4cf92, #d3a365 48%, #b8814a);
+}
+.stack:before,
+.stack:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/paper.svg), #f2e1ba;
+  border-radius: 5px;
+  box-shadow: 0 4px 10px #44230a36;
+  transform: rotate(2.6deg);
+  z-index: -2;
+}
+.stack:after {
+  background-color: #ffefd1;
+  transform: rotate(-2deg);
+  z-index: -1;
+}
+.card {
+  display: grid;
+  grid-template-columns: 56% 44%;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  position: relative;
+  padding: clamp(36px, 4.4vw, 68px) 5.6% 22px;
+  min-height: clamp(485px, 41vw, 610px);
+  border-radius: 5px;
+  background: url(/paper.svg), #fffaea;
+  box-shadow: 0 5px 20px #4b291533;
+  outline: 1px solid #ad82564a;
+  outline-offset: -12px;
+}
+.message {
+  padding-right: 6%;
+  display: grid;
+  align-items: center;
+}
+.slide {
+  grid-area: 1/1;
+}
+.slide[inert] {
+  visibility: hidden;
+}
+small {
+  font-size: clamp(10px, 1vw, 13px);
+  letter-spacing: 0.16em;
+  color: #126357;
+}
+h1 {
+  font: normal clamp(40px, 5.28vw, 76px)/1.01 Georgia;
+  letter-spacing: -0.05em;
+  margin: 21px 0;
+}
+em {
+  color: #ae3724;
+}
+h1.sub {
+  font-size: clamp(32px, 3.6vw, 50px);
+  margin-top: 0;
+}
+p {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.62;
+}
+.links,
+.pager {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 32px 0;
-}
-.chapter {
-  border-top: 1px solid #ab834577;
-}
-.copy h1 {
-  font-size: clamp(44px, 6.15vw, 86px);
-  letter-spacing: -0.056em;
-  line-height: 1.02;
-}
-.route p {
-  max-width: 48ch;
-  font-size: clamp(16px, 1.3vw, 19px);
-}
-.stage {
-  position: sticky;
-  top: 125px;
-  align-self: start;
-  display: grid;
-  align-content: center;
-  min-height: min(75svh, 830px);
-}
-.pause,
-.scroll {
-  font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  padding: 10px 0;
-}
-.pause {
-  justify-self: center;
-}
-.scroll {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
   margin-top: 24px;
 }
-.stats {
-  font-variant-numeric: tabular-nums;
+.links a {
+  font-size: 14px;
 }
-.dispatch {
-  gap: 8%;
-  grid-template-columns: 46% 46%;
+.links .btn {
+  background: #ae3724;
+  padding: 13px 16px;
 }
-.invite {
-  text-align: center;
-  background: var(--mint);
-  padding: 44px 5% 72px;
+.pager {
+  grid-column: 1/-1;
+  justify-content: center;
+  margin-top: 20px;
+  gap: 21px;
 }
-.invite a {
-  display: inline-flex;
+.pager button {
+  width: 44px;
+  height: 44px;
+  border-radius: 100%;
+  border: 1px solid #164c4270;
+  font-size: 23px;
+  line-height: 1;
 }
-.still :deep(*) {
-  animation-play-state: paused !important;
+.pager button:hover,
+.pager button:focus-visible {
+  background: #144d40;
+  color: white;
 }
-@media (max-width: 760px) {
-  .route,
-  .dispatch {
-    display: block;
+output {
+  font: bold 16px Georgia;
+  letter-spacing: 2px;
+}
+output span {
+  color: #78674b;
+}
+dl div,
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #92694a44;
+}
+dd {
+  font: 26px Georgia;
+  color: #ac3326;
+}
+@media (max-width: 800px) {
+  .desk {
+    padding: 172px 0 80px;
   }
-  .route {
-    display: flex;
-    flex-direction: column;
+  .stack {
+    width: 87%;
   }
-  .narrative,
-  .intro {
-    display: contents;
+  .envelope {
+    top: -8%;
   }
-  .copy {
-    order: -2;
-    padding-top: 22px;
+  .card {
+    grid-template-columns: 100%;
+    padding: 34px 7% 20px;
   }
-  .copy h1 {
-    font-size: clamp(42px, 12vw, 76px);
+  .message {
+    padding: 0;
   }
-  .scroll {
-    order: -1;
-    margin: 0;
+  .print {
+    width: clamp(130px, 36vw, 205px);
+    margin: 15px auto 9px;
   }
-  .stage {
-    order: 0;
-    width: 100%;
-    min-height: 0;
-    top: 101px;
-    background: url(/paper.svg), var(--paper);
-    z-index: 1;
-    padding-bottom: 5px;
+  h1 {
+    font-size: clamp(34px, 9vw, 57px);
   }
-  .stage :deep(svg) {
-    max-height: 34svh;
+  .links {
+    margin-top: 16px;
   }
-  .stage :deep(span) {
+  .links a {
+    font-size: 14px;
+  }
+  .pager {
+    margin-top: 15px;
+  }
+}
+@media (max-width: 510px) {
+  .desk {
+    margin-top: -105px;
+    padding-top: 152px;
+  }
+  .card {
+    outline-offset: -7px;
+  }
+  small {
+    letter-spacing: 0.08em;
+  }
+  p {
+    font-size: 15px;
+  }
+  .links {
+    gap: 12px;
+  }
+  .links .btn {
+    padding: 11px 14px;
+  }
+  .links a {
     font-size: 13px;
-  }
-  .pause {
-    padding: 4px;
-  }
-  .chapter {
-    order: 1;
-    min-height: 60svh;
-    padding: 42px 0 90px;
-    scroll-margin-top: 43svh;
-  }
-  .dispatch > div + div {
-    margin-top: 40px;
-  }
-}
-@media (max-height: 580px) {
-  .stage {
-    position: relative;
-    top: auto;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pause {
-    display: none;
-  }
-  .route :deep(*) {
-    animation: none !important;
-    transition: none !important;
   }
 }
 </style>

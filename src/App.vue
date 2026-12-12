@@ -1,5 +1,4 @@
 <script setup>
-import Passport from "./Passport.vue";
 import { useRoute, useRouter } from "vue-router";
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import data from "../contents.json";
@@ -96,8 +95,24 @@ function show(title, person = null, selected = null) {
   <header ref="bar" class="dock" @keydown.esc="close">
     <div class="wrap row">
       <RouterLink class="brand" to="/" @click="menu = false"
-        ><img width="38" height="38" src="/mark.svg" alt="" />Rantau
-        UK</RouterLink
+        ><svg
+          class="blossom"
+          width="38"
+          height="38"
+          viewBox="-53 -53 106 106"
+          aria-hidden="true"
+        >
+          <g v-for="n in 5" :key="n" :transform="'rotate(' + n * 72 + ')'">
+            <path
+              :style="{ transitionDelay: n * 24 + 'ms' }"
+              d="M0 0C-37-21-17-52 0-45C20-52 35-20 0 0"
+              fill="#df402e"
+            />
+          </g>
+          <circle r="13" fill="#fdc448" />
+          <path d="M0 0L21-22" stroke="#ffcf46" stroke-width="6" />
+          <circle cx="21" cy="-22" r="5" fill="#ffcf46" /></svg
+        >Rantau UK</RouterLink
       >
       <nav
         ref="nav"
@@ -136,7 +151,7 @@ function show(title, person = null, selected = null) {
       </button>
     </div>
   </header>
-  <aside aria-label="Travel journal"><Passport /></aside>
+
   <main ref="main" tabindex="-1">
     <RouterView v-slot="{ Component }"
       ><Transition name="turn"
@@ -202,3 +217,27 @@ function show(title, person = null, selected = null) {
     </form>
   </dialog>
 </template>
+
+<style scoped>
+.blossom {
+  flex: none;
+  overflow: visible;
+}
+@media (max-width: 510px) {
+  .blossom {
+    width: 28px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blossom g path {
+    transform: scale(0.93);
+    transition: transform 0.36s cubic-bezier(0.2, 1.55, 0.46, 1);
+  }
+  .brand:is(:hover, :focus-visible) .blossom g path {
+    transform: rotate(15deg) scale(1.12);
+  }
+  .brand:active .blossom g path {
+    transform: scale(0.82);
+  }
+}
+</style>
