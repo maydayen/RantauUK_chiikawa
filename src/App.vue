@@ -1,24 +1,58 @@
 <script setup>
+import { useRoute, useRouter } from "vue-router";
 import ThemeToggle from "./ThemeToggle.vue";
-import { ref, computed, defineAsyncComponent } from "vue";
+import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import data from "../contents.json";
 const { about: a, flagship_event: f, contact } = data;
 const menu = ref(false);
-const pages = import.meta.glob("./pages/*.vue");
-const active =
-  location.pathname.split("/")[1].replace("index.html", "") || "home";
-const pageName = active.charAt(0).toUpperCase() + active.slice(1);
-const page = defineAsyncComponent(
-  pages["./pages/" + pageName + ".vue"] ?? pages["./pages/Home.vue"],
+const route = useRoute();
+const router = useRouter();
+const links = router.options.routes.filter((r) => !r.aliasOf && r.name !== "join");
+const bar = ref(),
+  trigger = ref(),
+  nav = ref(),
+  main = ref();
+function dismiss(event) {
+  if (!bar.value.contains(event.target)) menu.value = false;
+}
+function close() {
+  if (menu.value) {
+    menu.value = false;
+    trigger.value.focus();
+  }
+}
+function align() {
+  const link = nav.value.querySelector("[aria-current]");
+  const el = nav.value.style;
+  el.setProperty("--x", (link?.offsetLeft || 0) + "px");
+  el.setProperty("--w", (link?.offsetWidth || 0) + "px");
+}
+function openMenu() {
+  menu.value = !menu.value;
+  if (menu.value) nextTick(() => nav.value.querySelector("a").focus());
+}
+watch(
+  () => route.path,
+  () => {
+    menu.value = false;
+    dialog.value?.close();
+    nextTick(() => {
+      align();
+      main.value.focus({ preventScroll: true });
+    });
+  },
 );
-const nav = {
-  home: "Home",
-  about: "About us",
-  history: "History",
-  mission: "Our mission",
-  committee: "Committee",
-  festival: "Festival 2027",
-};
+onMounted(() => {
+  align();
+  window.addEventListener("resize", align);
+  document.addEventListener("pointerdown", dismiss);
+  document.addEventListener("focusin", dismiss);
+});
+onUnmounted(() => {
+  window.removeEventListener("resize", align);
+  document.removeEventListener("pointerdown", dismiss);
+  document.removeEventListener("focusin", dismiss);
+});
 const dialog = ref(null),
   member = ref(null),
   action = ref(""),
@@ -50,46 +84,63 @@ function show(title, person = null, selected = null) {
 </script>
 <template>
   <div class="notice">Demo content — fictional organisation</div>
-  <header @keydown.esc="menu = false">
+  <header ref="bar" class="dock" @keydown.esc="close">
     <div class="wrap row">
-      <a class="brand" href="/" @click="menu = false"
-        ><img src="/mark.svg" alt="" />Rantau UK</a
+      <RouterLink class="brand" to="/" @click="menu = false"
+        ><img src="/mark.svg" alt="" />Rantau UK</RouterLink
       >
-      <nav :class="{ open: menu }" @click="menu = false">
-        <a
-          v-for="(name, id) in nav"
-          :key="id"
-          :href="id === 'home' ? '/' : '/' + id + '/'"
-          :aria-current="active === id ? 'page' : null"
-          >{{ name }}</a
-        >
+      <nav
+        ref="nav"
+        id="navigation"
+        aria-label="Main"
+        :class="{ open: menu }"
+        @click="menu = false"
+      >
+        <RouterLink v-for="link in links" :key="link.name" :to="link.path">{{
+          link.meta.title
+        }}</RouterLink>
       </nav>
       <ThemeToggle />
-      <a
-        class="btn"
-        href="/join/"
-        :aria-current="active === 'join' ? 'page' : null"
-        @click="menu = false"
-        >Join us <span>→</span></a
+      <RouterLink class="btn" to="/join/" @click="menu = false"
+        >Join us <span>→</span></RouterLink
       >
       <button
+        ref="trigger"
         class="burger"
         :aria-expanded="menu"
+        aria-controls="navigation"
         aria-label="Toggle navigation"
-        @click="menu = !menu"
+        @click="openMenu"
       >
-        {{ menu ? "×" : "☰" }}
+        <svg
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path
+            :d="menu ? 'M5 5L19 19M5 19L19 5' : 'M3 6H21M3 12H21M3 18H21'"
+          />
+        </svg>
       </button>
     </div>
   </header>
-  <main @click="menu = false">
-    <component :is="page" @show="show" />
+  <main ref="main" tabindex="-1">
+    <RouterView v-slot="{ Component }"
+      ><Transition name="turn"
+        ><div :key="route.path" class="sheet">
+          <component :is="Component" @show="show" /></div></Transition
+    ></RouterView>
   </main>
   <footer class="dark">
     <div class="wrap">
       <div class="split">
         <div>
-          <a class="brand" href="/"><img src="/mark.svg" alt="" />Rantau UK</a>
+          <RouterLink class="brand" to="/"
+            ><img src="/mark.svg" alt="" />Rantau UK</RouterLink
+          >
           <p>{{ a.based_in }}</p>
           {{ contact.address }}
         </div>

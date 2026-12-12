@@ -475,6 +475,7 @@ header .btn[aria-current] {
   background: var(--red);
 }
 main {
+  overflow-x: clip;
   min-height: 60vh;
 }
 :root {
@@ -595,5 +596,173 @@ main {
     transition:
       background-color 0.4s,
       color 0.4s;
+  }
+}
+
+/* Floating navigation stays in flow until it reaches the viewport inset. */
+.dock {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  width: min(96%, 1200px);
+  margin: 16px auto;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--paper) 93%, transparent);
+  backdrop-filter: blur(18px);
+  border-radius: 60px;
+  box-shadow: 0 8px 30px #14122d18;
+}
+.dock .row {
+  height: 68px;
+  width: 100%;
+  gap: 10px;
+  padding: 0 13px 0 19px;
+}
+.dock .brand {
+  font-size: 25px;
+  white-space: nowrap;
+}
+.dock .brand img {
+  width: 38px;
+}
+.dock nav {
+  display: flex;
+  position: relative;
+  gap: 0;
+  isolation: isolate;
+  margin: auto;
+}
+.dock nav a {
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 10px clamp(9px, 1.1vw, 16px);
+  border-radius: 40px;
+  text-decoration: none;
+}
+.dock nav a:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.dock nav a[aria-current] {
+  color: var(--paper);
+}
+.dock nav:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  width: var(--w);
+  transform: translateX(var(--x));
+  border-radius: 44px;
+  z-index: -1;
+}
+.dock .row .btn {
+  padding: 10px 17px;
+  white-space: nowrap;
+  margin: 0;
+}
+.dock .row .theme {
+  margin: 0;
+}
+.dock .burger {
+  display: none;
+}
+main {
+  overflow-x: clip;
+  position: relative;
+  outline: none;
+}
+.turn-leave-active {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+}
+@media (max-width: 1020px) {
+  .dock .row .theme {
+    margin-left: auto;
+  }
+  .dock .burger {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+  }
+  .dock nav {
+    display: none;
+  }
+  .dock nav.open {
+    display: grid;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: auto;
+    right: 0;
+    width: min(265px, 90vw);
+    padding: 9px;
+    max-height: calc(100dvh - 145px);
+    overflow: auto;
+    background: var(--paper);
+    border: 1px solid #8885;
+    box-shadow: 0 15px 40px #10152c30;
+    border-radius: 24px;
+  }
+  .dock nav a {
+    padding: 11px 18px;
+  }
+  .dock nav a[aria-current] {
+    background: var(--ink);
+  }
+  .dock nav:before {
+    display: none;
+  }
+}
+@media (max-width: 510px) {
+  .dock {
+    top: 7px;
+    margin: 10px auto;
+  }
+  .dock .row {
+    height: 58px;
+    padding: 0 5px 0 10px;
+    gap: 3px;
+  }
+  .dock .brand {
+    font-size: 20px;
+    gap: 3px;
+  }
+  .dock .brand img {
+    width: 28px;
+  }
+  .dock .row .btn {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .dock .btn span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock nav:before {
+    transition:
+      width 0.27s,
+      transform 0.27s;
+  }
+  .dock nav.open {
+    animation: appear 0.2s ease-out;
+  }
+  .turn-enter-active {
+    animation: appear 0.3s ease-out;
+  }
+  .turn-leave-active {
+    transition: opacity 0.12s;
+  }
+  .turn-leave-to {
+    opacity: 0;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
   }
 }
