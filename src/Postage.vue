@@ -1,12 +1,30 @@
 <script setup>
 import data from "../contents.json";
+import StampMotif from "./StampMotif.vue";
+import { ref, watch } from "vue";
+const props = defineProps({ page: Number });
+const labels = [
+  "two perched rhinoceros hornbills",
+  "hibiscus",
+  "London clock tower",
+  "Petronas Twin Towers",
+  "seven flowers",
+];
+const hovered = ref(false);
+const pressed = ref(false);
+watch(
+  () => props.page,
+  () => (pressed.value = false),
+);
 </script>
 <template>
-  <figure
-    aria-label="Two rhinoceros hornbills perched together on a Malaysian postage stamp"
-  >
-    <svg viewBox="0 0 430 500" aria-hidden="true">
+  <figure :class="{ active: pressed || hovered }">
+    <svg :key="page" viewBox="0 0 430 500" aria-hidden="true">
       <defs>
+        <radialGradient id="bloom" cx=".5" cy="1" r="1">
+          <stop stop-color="#851635" />
+          <stop offset="1" stop-color="#ff6137" />
+        </radialGradient>
         <mask id="teeth">
           <rect width="430" height="500" fill="white" />
           <g v-for="j in [0, 1]" :key="j">
@@ -120,7 +138,11 @@ import data from "../contents.json";
       </defs>
       <rect width="430" height="500" fill="#fffdf0" mask="url(#teeth)" />
       <g transform="translate(20 20)" clip-path="url(#frame)">
-        <rect width="390" height="460" fill="#006656" />
+        <rect
+          width="390"
+          height="460"
+          :fill="['#006656', '#125048', '#193d58', '#762d42', '#15534c'][page]"
+        />
         <g v-for="n in 7" :key="n">
           <use
             href="#leaflet"
@@ -141,24 +163,33 @@ import data from "../contents.json";
             :color="['#268064', '#073e36', '#8bc864'][n % 3]"
           />
         </g>
-        <path
-          d="M-5 237Q154 241 403 356"
-          fill="none"
-          stroke="#684357"
-          stroke-width="23"
-        />
-        <use href="#pair" transform="translate(117 259) scale(.84)" />
-        <use
-          href="#pair"
-          transform="translate(293 312) rotate(-13) scale(-.67 .67)"
-        />
-        <circle
-          v-for="i in 12"
-          :key="'berry' + i"
-          :cx="((i * 43) % 77) + 263"
-          :cy="((i * 17) % 53) + 46"
-          r="5"
-          fill="#ff642d"
+        <g v-if="page === 0">
+          <path
+            d="M-5 237Q154 241 403 356"
+            fill="none"
+            stroke="#684357"
+            stroke-width="23"
+          />
+          <g class="bird">
+            <use href="#pair" transform="translate(117 259) scale(.84)" />
+            <use
+              href="#pair"
+              transform="translate(293 312) rotate(-13) scale(-.67 .67)"
+            />
+          </g>
+          <circle
+            v-for="i in 12"
+            :key="'berry' + i"
+            :cx="((i * 43) % 77) + 263"
+            :cy="((i * 17) % 53) + 46"
+            r="5"
+            fill="#ff642d"
+          />
+        </g>
+        <StampMotif
+          v-else
+          :page="page"
+          :class="{ active: pressed || hovered }"
         />
         <text x="22" y="435" fill="#fff3d9" font-size="23" letter-spacing="5">
           {{ data.about.name.toUpperCase() }}
@@ -193,10 +224,39 @@ import data from "../contents.json";
         <text x="155" y="73" font-size="22">{{ data.about.founded }}</text>
       </g>
     </svg>
+    <button
+      type="button"
+      :aria-label="
+        'Highlight ' +
+        labels[page] +
+        ' stamp, ' +
+        data.about.name +
+        ' ' +
+        data.about.founded
+      "
+      :aria-pressed="pressed"
+      @pointerenter="hovered = $event.pointerType === 'mouse'"
+      @pointerleave="hovered = false"
+      @click="pressed = !pressed"
+    ></button>
   </figure>
 </template>
 <style scoped>
+button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
 figure {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
   position: relative;
   width: 88%;
   max-width: 340px;
@@ -215,5 +275,30 @@ figure > svg:first-child {
   color: #843a2b;
   transform: rotate(-17deg);
   opacity: 0.8;
+}
+.active .cancel {
+  opacity: 1;
+  color: #58170d;
+}
+.cancel {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bird {
+    transform-origin: 200px 280px;
+    transition: transform 0.35s;
+  }
+  .active .bird {
+    transform: rotate(-3deg);
+  }
+  .active .cancel {
+    animation: press 0.35s ease-out;
+  }
+  @keyframes press {
+    from {
+      transform: rotate(-21deg) scale(1.28);
+      opacity: 0.1;
+    }
+  }
 }
 </style>

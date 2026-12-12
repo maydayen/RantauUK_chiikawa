@@ -14,8 +14,26 @@ const titles = [
   "Key facts",
   "Regional chapters",
 ];
-const change = (step) =>
-  (current.value = (current.value + step + titles.length) % titles.length);
+const direction = ref(0);
+function change(step) {
+  direction.value = step;
+  current.value = (current.value + step + titles.length) % titles.length;
+}
+let start;
+function cancelSwipe() {
+  start = null;
+}
+function begin(e) {
+  start = e.touches.length === 1 ? e.touches[0] : null;
+}
+function finish(e) {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.clientX;
+  const dy = e.changedTouches[0].clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy))
+    change(dx < 0 ? 1 : -1);
+}
 </script>
 <template>
   <div id="about" class="desk">
@@ -28,7 +46,13 @@ const change = (step) =>
       @keydown.right.prevent="change(1)"
     >
       <div class="envelope" aria-hidden="true"></div>
-      <div class="card">
+      <div
+        class="card"
+        :class="{ forward: direction === 1, backward: direction === -1 }"
+        @touchstart.passive="begin"
+        @touchend.passive="finish"
+        @touchcancel="cancelSwipe"
+      >
         <div class="message" aria-live="polite" aria-atomic="true">
           <div
             v-for="(title, index) in titles"
@@ -72,7 +96,7 @@ const change = (step) =>
             </ul>
           </div>
         </div>
-        <Postage class="print" />
+        <Postage :page="current" class="print" />
         <div class="pager">
           <button aria-label="Previous postcard" @click="change(-1)">←</button>
           <output>0{{ current + 1 }} <span>/ 05</span></output>
@@ -295,6 +319,41 @@ dd {
   }
   .links a {
     font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .forward {
+    --offset: 16px;
+  }
+  .backward {
+    --offset: -16px;
+  }
+  :is(.forward, .backward) .slide:not([inert]) {
+    animation: reveal 0.26s ease-out;
+  }
+  :is(.forward, .backward) .print :deep(svg:first-child) {
+    animation: place 0.32s ease-out;
+  }
+  .pager button {
+    transition:
+      transform 0.18s,
+      background-color 0.18s,
+      color 0.18s;
+  }
+  .pager button:active {
+    transform: scale(0.92);
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0.25;
+      transform: translateX(var(--offset));
+    }
+  }
+  @keyframes place {
+    from {
+      opacity: 0.4;
+      transform: translateY(-8px) rotate(-4deg) scale(1.04);
+    }
   }
 }
 </style>
