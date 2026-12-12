@@ -309,10 +309,10 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
 }
 @media (min-width: 801px) {
   .print :deep(.cancel) {
-    width: 52%;
+    width: 44%;
     left: auto;
-    bottom: -15%;
-    right: -22%;
+    bottom: -23%;
+    right: -18%;
   }
 }
 .message {

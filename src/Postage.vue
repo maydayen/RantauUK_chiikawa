@@ -156,6 +156,13 @@ const pressed = ref(false);
             stroke="#684357"
             stroke-width="23"
           />
+          <!-- berry branch feeding the scattered fruit, so the dots grow from the foliage -->
+          <path
+            d="M362 60Q340 78 322 92M360 62Q352 96 340 118M364 58Q378 86 392 100"
+            fill="none"
+            stroke="#153f38"
+            stroke-width="4"
+          />
           <g
             v-for="(pose, index) in [
               'translate(117 259) scale(.84)',
@@ -192,14 +199,18 @@ const pressed = ref(false);
               />
             </g>
           </g>
+          <!-- berries cluster at the branch tips instead of floating loose -->
           <circle
             v-for="i in 12"
             :key="'berry' + i"
-            :cx="((i * 43) % 77) + 263"
-            :cy="((i * 17) % 53) + 46"
+            :cx="((i * 43) % 47) + 302"
+            :cy="((i * 17) % 41) + 66"
             r="5"
             fill="#ff642d"
           />
+          <circle cx="322" cy="92" r="6" fill="#ff642d" />
+          <circle cx="340" cy="118" r="6" fill="#ff642d" />
+          <circle cx="392" cy="100" r="6" fill="#ff642d" />
         </g>
         <StampMotif
           :uid="uid"
@@ -239,14 +250,11 @@ const pressed = ref(false);
         text-anchor="middle"
         font-family="Georgia"
       >
-        <text x="65" y="44" font-size="15" letter-spacing="1.5" textLength="88" lengthAdjust="spacingAndGlyphs">
+        <text x="65" y="58" font-size="17" letter-spacing="1.8" textLength="86" lengthAdjust="spacingAndGlyphs">
           RANTAU UK
         </text>
-        <text x="65" y="80" font-size="30" font-weight="bold">
+        <text x="65" y="94" font-size="30" font-weight="bold">
           {{ data.about.founded }}
-        </text>
-        <text x="65" y="98" font-size="10.5" letter-spacing="1.2" textLength="82" lengthAdjust="spacingAndGlyphs">
-          LONDON · DEMO
         </text>
       </g>
     </svg>
@@ -295,10 +303,10 @@ figure > svg:first-child {
 }
 .cancel {
   position: absolute;
-  width: 66%;
-  max-width: 240px;
-  bottom: -17%;
-  right: -21%;
+  width: 56%;
+  max-width: 200px;
+  bottom: -21%;
+  right: -13%;
   color: #843a2b;
   transform: rotate(-14deg);
   opacity: 0.85;
@@ -316,19 +324,19 @@ figure > svg:first-child {
     transition: transform 0.55s cubic-bezier(0.34, 1.3, 0.4, 1);
   }
   .active .head {
-    transform: rotate(7deg) translateY(2px);
+    transform: rotate(-6deg) translateY(-3px);
   }
   .active .younger .head {
-    transform: rotate(-9deg) translateY(3px);
+    transform: rotate(9deg) translateY(-4px);
     transition-delay: 0.09s;
   }
-  /* the body leans gently against the tilt */
+  /* the body leans gently with the tilt, away from the other bird */
   .active use {
-    transform: rotate(-1.2deg);
+    transform: rotate(1.2deg);
     transition: transform 0.55s ease;
   }
   .active .younger use {
-    transform: rotate(1deg);
+    transform: rotate(-1deg);
   }
   .eye {
     transform-origin: 9px -177px;
