@@ -18,13 +18,13 @@ const facts = Object.fromEntries(data.about.key_facts.map((f) => [f.label, f.val
 // Intrinsic dimensions of optimized 960w milestone assets in /public/images/history/
 const imageDims = {
   1998: { w: 960, h: 720 },
-  2001: { w: 960, h: 640 },
-  2006: { w: 960, h: 640 },
+  2001: { w: 960, h: 639 },
+  2006: { w: 960, h: 638 },
   2012: { w: 960, h: 640 },
   2017: { w: 960, h: 640 },
   2020: { w: 960, h: 540 },
   2023: { w: 960, h: 640 },
-  2026: { w: 960, h: 640 },
+  2026: { w: 960, h: 639 },
 };
 const hasAsset = (year) => Object.prototype.hasOwnProperty.call(imageDims, year);
 
