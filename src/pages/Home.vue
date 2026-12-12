@@ -1,125 +1,67 @@
 <script setup>
-import { ref } from "vue";
+import Letter from "../Letter.vue";
 import data from "../../contents.json";
 import BatikEdges from "../BatikEdges.vue";
 import Postage from "../Postage.vue";
 
 const a = data.about;
 const [opening, closing] = a.tagline.split(", ");
-const current = ref(0);
-const titles = [
-  a.full_name,
-  a.full_name_malay,
-  a.name,
-  "Key facts",
-  "Regional chapters",
-];
-const card = ref(null);
-let shuffle;
-const direction = ref(0);
-function change(step) {
-  shuffle?.cancel();
-  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-    shuffle = card.value.animate(
-      [
-        { transform: "none" },
-        {
-          transform: `translate(${-step * 1.1}%, -5px) rotate(${-step * 0.65}deg)`,
-          offset: 0.37,
-        },
-        { transform: "none" },
-      ],
-      { duration: 340, easing: "ease-in-out" },
-    );
-  }
-  direction.value = step;
-  current.value = (current.value + step + titles.length) % titles.length;
-}
-let start;
-function cancelSwipe() {
-  start = null;
-}
-function begin(e) {
-  start = e.touches.length === 1 ? e.touches[0] : null;
-}
-function finish(e) {
-  if (!start) return;
-  const dx = e.changedTouches[0].clientX - start.clientX;
-  const dy = e.changedTouches[0].clientY - start.clientY;
-  start = null;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > 2 * Math.abs(dy))
-    change(dx < 0 ? 1 : -1);
-}
+const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
 </script>
 <template>
   <div id="about" class="desk">
-    <BatikEdges />
-    <div
-      class="stack"
-      role="region"
-      aria-label="About Rantau UK postcards"
-      @keydown.left.prevent="change(-1)"
-      @keydown.right.prevent="change(1)"
-    >
-      <div class="envelope" aria-hidden="true"><div class="flap"></div></div>
-      <div
-        class="card"
-        ref="card"
-        :class="{ forward: direction === 1, backward: direction === -1 }"
-        @touchstart.passive="begin"
-        @touchend.passive="finish"
-        @touchcancel="cancelSwipe"
-      >
-        <div class="message" aria-live="polite" aria-atomic="true">
-          <div
-            v-for="(title, index) in titles"
-            :key="title"
-            class="slide"
-            :inert="index !== current"
-            :aria-hidden="index !== current"
-          >
-            <small v-if="index === 0">{{ a.full_name }}</small>
-            <h1 v-if="index === 0">
+    <div class="backdrop"><BatikEdges /></div>
+    <div class="intro">
+      <div class="stack">
+        <div class="envelope" aria-hidden="true"><div class="flap"></div></div>
+        <div class="card">
+          <div class="message">
+            <small>{{ a.full_name }}</small>
+            <h1>
               {{ opening }},<br /><em>{{ closing }}</em>
             </h1>
-            <h1 v-else class="sub">{{ title }}</h1>
-            <template v-if="index === 0">
-              <p>{{ a.summary }}</p>
-              <div class="links">
-                <RouterLink class="btn red" to="/festival/"
-                  >{{ a.hero_cta_primary.label }}
-                  <span aria-hidden="true">→</span></RouterLink
-                >
-                <RouterLink class="link" to="/join/">{{
-                  a.hero_cta_secondary.label
-                }}</RouterLink>
-              </div>
-            </template>
-            <p v-else-if="index === 1">{{ a.name_meaning }}</p>
-            <template v-else-if="index === 2"
-              ><p>{{ a.description }}</p>
-              <strong>{{ a.founded }} · {{ a.based_in }}</strong></template
-            >
-            <dl v-else-if="index === 3">
-              <div v-for="fact in a.key_facts" :key="fact.label">
-                <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
-              </div>
-            </dl>
-            <ul v-else>
-              <li v-for="chapter in a.chapters" :key="chapter">
-                {{ chapter }}
-              </li>
-            </ul>
+            <p>{{ a.summary }}</p>
+            <div class="links">
+              <RouterLink class="btn red" to="/festival/"
+                >{{ a.hero_cta_primary.label }}
+                <span aria-hidden="true">→</span></RouterLink
+              >
+              <RouterLink class="link" to="/join/">{{
+                a.hero_cta_secondary.label
+              }}</RouterLink>
+            </div>
           </div>
-        </div>
-        <Postage :page="current" class="print" />
-        <div class="pager">
-          <button aria-label="Previous postcard" @click="change(-1)">←</button>
-          <output>0{{ current + 1 }} <span>/ 05</span></output>
-          <button aria-label="Next postcard" @click="change(1)">→</button>
+          <Postage :page="0" class="print" />
+          <a href="#letters" class="down" aria-label="Explore About letters"
+            >↓</a
+          >
         </div>
       </div>
+    </div>
+    <div id="letters">
+      <Letter
+        v-for="(title, i) in titles"
+        :key="title"
+        :page="i + 1"
+        :title="title"
+      >
+        <p v-if="i === 0">{{ a.name_meaning }}</p>
+        <template v-else-if="i === 1"
+          ><p>{{ a.description }}</p>
+          <strong>{{ a.founded }} · {{ a.based_in }}</strong></template
+        >
+        <dl v-else-if="i === 2">
+          <div v-for="fact in a.key_facts" :key="fact.label">
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          </div>
+        </dl>
+        <ul v-else>
+          <li v-for="chapter in a.chapters" :key="chapter">
+            {{ chapter }}
+          </li>
+        </ul>
+      </Letter>
     </div>
   </div>
 </template>
@@ -127,15 +69,35 @@ function finish(e) {
 .desk {
   position: relative;
   isolation: isolate;
+
+  margin-top: -120px;
+}
+.backdrop {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  z-index: -4;
+  pointer-events: none;
+}
+.intro {
   display: grid;
   place-items: center;
   min-height: 100svh;
-  margin-top: -120px;
   padding: clamp(198px, 25vh, 260px) 0 9vh;
+}
+#letters {
+  width: min(79%, 1080px);
+  margin: auto;
+  display: grid;
+  gap: clamp(46px, 9vh, 100px);
+  padding: 36px 0 10vh;
+}
+.backdrop {
   background: radial-gradient(ellipse, #fbebcc 15%, #ebdeb5 62%, #9fcca9);
   color: #153d35;
 }
-.desk:after {
+.backdrop:after {
   content: "";
   position: absolute;
   inset: 0;
@@ -254,16 +216,17 @@ function finish(e) {
   outline: 1px solid #ad82564a;
   outline-offset: -12px;
 }
+@media (min-width: 801px) {
+  .print :deep(.cancel) {
+    width: 49%;
+    left: -18%;
+    bottom: -9%;
+  }
+}
 .message {
   padding-right: 6%;
   display: grid;
   align-items: center;
-}
-.slide {
-  grid-area: 1/1;
-}
-.slide[inert] {
-  visibility: hidden;
 }
 small {
   font-size: clamp(10px, 1vw, 13px);
@@ -279,17 +242,12 @@ h1 {
 em {
   color: #ae3724;
 }
-h1.sub {
-  font-size: clamp(32px, 3.6vw, 50px);
-  margin-top: 0;
-}
 p {
   font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.62;
   text-wrap: pretty;
 }
-.links,
-.pager {
+.links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -303,32 +261,22 @@ p {
   background: #ae3724;
   padding: 13px 16px;
 }
-.pager {
+.down {
   grid-column: 1/-1;
-  justify-content: center;
-  margin-top: 20px;
-  gap: 21px;
-  font-variant-numeric: tabular-nums;
-}
-.pager button {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  margin-top: 12px;
+  border: 1px solid #164c4270;
+  border-radius: 50%;
   width: 44px;
   height: 44px;
-  border-radius: 100%;
-  border: 1px solid #164c4270;
-  font-size: 23px;
-  line-height: 1;
+  font-size: 24px;
 }
-.pager button:hover,
-.pager button:focus-visible {
+.down:hover,
+.down:focus-visible {
   background: #144d40;
   color: white;
-}
-output {
-  font: bold 16px Georgia;
-  letter-spacing: 2px;
-}
-output span {
-  color: #78674b;
 }
 dl div,
 li {
@@ -343,10 +291,11 @@ dd {
   color: #ac3326;
 }
 @media (max-width: 800px) {
-  .desk {
+  .intro {
     padding: 172px 0 80px;
   }
-  .stack {
+  .stack,
+  #letters {
     width: 87%;
   }
   .envelope {
@@ -372,13 +321,12 @@ dd {
   .links a {
     font-size: 14px;
   }
-  .pager {
-    margin-top: 15px;
-  }
 }
 @media (max-width: 510px) {
   .desk {
     margin-top: -105px;
+  }
+  .intro {
     padding-top: 149px;
   }
   .envelope {
@@ -431,39 +379,6 @@ dd {
   @keyframes lift {
     from {
       transform: translateY(15px);
-    }
-  }
-  .forward {
-    --offset: 16px;
-  }
-  .backward {
-    --offset: -16px;
-  }
-  :is(.forward, .backward) .slide:not([inert]) {
-    animation: reveal 0.26s ease-out;
-  }
-  :is(.forward, .backward) .print :deep(svg:first-child) {
-    animation: place 0.32s ease-out;
-  }
-  .pager button {
-    transition:
-      transform 0.18s,
-      background-color 0.18s,
-      color 0.18s;
-  }
-  .pager button:active {
-    transform: scale(0.92);
-  }
-  @keyframes reveal {
-    from {
-      opacity: 0.25;
-      transform: translateX(var(--offset));
-    }
-  }
-  @keyframes place {
-    from {
-      opacity: 0.4;
-      transform: translateY(-8px) rotate(-4deg) scale(1.04);
     }
   }
 }

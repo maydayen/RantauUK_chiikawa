@@ -1,8 +1,9 @@
 <script setup>
 import data from "../contents.json";
 import StampMotif from "./StampMotif.vue";
-import { ref, watch } from "vue";
-const props = defineProps({ page: Number });
+import { ref, useId } from "vue";
+const uid = useId();
+defineProps({ page: Number });
 const labels = [
   "two perched rhinoceros hornbills",
   "hibiscus",
@@ -12,20 +13,16 @@ const labels = [
 ];
 const hovered = ref(false);
 const pressed = ref(false);
-watch(
-  () => props.page,
-  () => (pressed.value = false),
-);
 </script>
 <template>
   <figure :class="{ active: pressed || hovered }">
     <svg :key="page" viewBox="0 0 430 500" aria-hidden="true">
       <defs>
-        <radialGradient id="bloom" cx=".5" cy="1" r="1">
+        <radialGradient :id="uid + '-bloom'" cx=".5" cy="1" r="1">
           <stop stop-color="#851635" />
           <stop offset="1" stop-color="#ff6137" />
         </radialGradient>
-        <mask id="teeth">
+        <mask :id="uid + '-teeth'">
           <rect width="430" height="500" fill="white" />
           <g v-for="j in [0, 1]" :key="j">
             <circle
@@ -44,17 +41,19 @@ watch(
             />
           </g>
         </mask>
-        <linearGradient id="bill">
+        <linearGradient :id="uid + '-bill'">
           <stop stop-color="#f58b19" />
           <stop offset=".7" stop-color="#fff6ce" />
         </linearGradient>
-        <linearGradient id="horn" x2="1" y2=".2">
+        <linearGradient :id="uid + '-horn'" x2="1" y2=".2">
           <stop stop-color="#b73718" />
           <stop offset=".6" stop-color="#fa7412" />
           <stop offset="1" stop-color="#ffc62b" />
         </linearGradient>
-        <clipPath id="frame"><rect width="390" height="460" /></clipPath>
-        <g id="leaflet">
+        <clipPath :id="uid + '-frame'">
+          <rect width="390" height="460" />
+        </clipPath>
+        <g :id="uid + '-leaflet'">
           <path fill="currentColor" d="M0 0Q-73-79 9-177Q73-53 0 0" />
           <path stroke="#153f38" fill="none" stroke-width="2" d="M0 0L9-170" />
           <path
@@ -66,7 +65,7 @@ watch(
             stroke-width="2"
           />
         </g>
-        <g id="pair">
+        <g :id="uid + '-pair'">
           <path
             fill="#fff1c6"
             d="M-27-4L-43 138Q-24 160-2 142Q19 163 31 140L18-4Z"
@@ -118,8 +117,13 @@ watch(
           />
         </g>
       </defs>
-      <rect width="430" height="500" fill="#fffdf0" mask="url(#teeth)" />
-      <g transform="translate(20 20)" clip-path="url(#frame)">
+      <rect
+        width="430"
+        height="500"
+        fill="#fffdf0"
+        :mask="`url(#${uid}-teeth)`"
+      />
+      <g transform="translate(20 20)" :clip-path="`url(#${uid}-frame)`">
         <rect
           width="390"
           height="460"
@@ -127,14 +131,14 @@ watch(
         />
         <g v-for="n in 7" :key="n">
           <use
-            href="#leaflet"
+            :href="'#' + uid + '-leaflet'"
             :transform="
               'translate(0 ' + n * 82 + ') rotate(' + (40 + n * 6) + ')'
             "
             :color="['#103e38', '#54a66c', '#0b5246'][n % 3]"
           />
           <use
-            href="#leaflet"
+            :href="'#' + uid + '-leaflet'"
             :transform="
               'translate(390 ' +
               (n - 1) * 80 +
@@ -161,7 +165,7 @@ watch(
             :transform="pose"
             :class="{ younger: index === 1 }"
           >
-            <use href="#pair" />
+            <use :href="'#' + uid + '-pair'" />
             <g class="head">
               <path
                 fill="#241937"
@@ -174,7 +178,7 @@ watch(
               </g>
               <path
                 d="M29-199Q111-222 149-147Q94-179 33-161Z"
-                fill="url(#bill)"
+                :fill="`url(#${uid}-bill)`"
               />
               <path
                 d="M36-176q60-24 108 25"
@@ -184,7 +188,7 @@ watch(
               />
               <path
                 d="M-10-206C-5-248 71-231 52-289C101-266 80-191 9-191Q-6-191-10-206"
-                fill="url(#horn)"
+                :fill="`url(#${uid}-horn)`"
               />
             </g>
           </g>
@@ -198,6 +202,7 @@ watch(
           />
         </g>
         <StampMotif
+          :uid="uid"
           v-else
           :page="page"
           :class="{ active: pressed || hovered }"

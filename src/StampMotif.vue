@@ -1,5 +1,5 @@
 <script setup>
-defineProps({ page: Number });
+defineProps({ page: Number, uid: String });
 </script>
 <template>
   <g stroke-linejoin="round" stroke-linecap="round">
@@ -26,7 +26,7 @@ defineProps({ page: Number });
         <g v-for="i in 5" :key="i" :transform="'rotate(' + i * 72 + ')'">
           <path
             d="M0 0C-34-20-100-91-63-111Q-57-145-27-137Q-8-162 17-143Q58-152 62-121C93-88 35-9 0 0"
-            fill="url(#bloom)"
+            :fill="`url(#${uid}-bloom)`"
             stroke="#ffdeb1"
             stroke-width="3"
           />
