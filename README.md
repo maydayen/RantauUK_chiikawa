@@ -9,7 +9,7 @@
 | Resource | Link |
 | --- | --- |
 | **Deployed Website** | `<!-- Paste your deployed URL here -->` |
-| **Android APK** | `<!-- Paste your APK download / release link here -->` |
+| **Android APK** | [Download app-debug.apk](./app-debug.apk) |
 
 > **Demo content — fictional organisation**
 > Built for the **WEB '26 Hackathon**. Rantau UK (*Rangkaian Anak Rantau Malaysia UK*), its people, history, figures, venues (including *Riverside Fields*), and contact details are fictional and presented for demonstration only.
@@ -48,6 +48,7 @@ A frontend-only **Vue 3 + Vite** multi-page web application (also packaged for *
 .
 ├── .github/workflows/android-apk.yml   # GitHub Actions CI workflow to build debug APK
 ├── android/                            # Capacitor native Android project
+├── app-debug.apk                       # Prebuilt Android debug APK
 ├── public/                             # Static WebP/SVG assets (stamps, committee, hero, voices)
 ├── src/
 │   ├── pages/
@@ -93,6 +94,8 @@ This outputs the production bundle to `dist/` and serves it at `http://localhost
 ---
 
 ## Building the Android APK
+
+A prebuilt debug APK is available directly in the repository root at [`app-debug.apk`](./app-debug.apk) (sideload on Android with **Install unknown apps** enabled).
 
 ### Option 1: GitHub Actions (Cloud Build)
 1. Push your changes to `main` or `master` (or trigger **Actions → Build Android APK → Run workflow** manually on GitHub).
