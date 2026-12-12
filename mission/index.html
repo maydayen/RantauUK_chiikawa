@@ -1,4 +1,4 @@
-A<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -13,9 +13,12 @@ A<!doctype html>
       rel="preload"
       as="image"
       href="/hero/landscape-base.svg"
-      type="image/svg+xml"
+      imagesrcset="/hero/landscape-base-mobile.webp 1280w, /hero/landscape-base.svg 2720w"
+      imagesizes="(max-width: 760px) 100vw, 2720px"
       fetchpriority="high"
     />
+    <link rel="preload" as="image" imagesrcset="/hero/hibiscus-mobile.webp 1280w, /hero/hibiscus.svg 2720w" imagesizes="(max-width: 760px) 100vw, 2720px" media="(max-width: 760px)" />
+    <link rel="preload" as="image" href="/hero/foliage.svg" fetchpriority="high" />
     <title>Our mission — Rantau UK</title>
   </head>
   <body>

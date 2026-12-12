@@ -50,7 +50,10 @@ const memberStamps = [
 
 const flipped = ref(c.members.map(() => false));
 
+const requested = ref(new Set());
+
 function toggleFlip(idx) {
+  requested.value.add(idx);
   flipped.value[idx] = !flipped.value[idx];
 }
 </script>
@@ -108,6 +111,8 @@ function toggleFlip(idx) {
               :class="{ 'is-flipped': flipped[idx] }"
               :aria-pressed="flipped[idx]"
               :aria-label="`${person.name} (${memberStamps[idx]?.label}) — ${flipped[idx] ? 'showing full-colour stamp, click to flip back' : 'click to flip to full-colour heritage stamp'}`"
+              @pointerenter="requested.add(idx)"
+              @focus="requested.add(idx)"
               @click="toggleFlip(idx)"
             >
               <span class="stamp-inner">
@@ -117,7 +122,7 @@ function toggleFlip(idx) {
                     :src="memberStamps[idx]?.front"
                     width="380"
                     height="540"
-                    :fetchpriority="idx < 4 ? 'high' : 'auto'"
+                    :fetchpriority="idx === 0 ? 'high' : 'auto'"
                     :loading="idx < 4 ? 'eager' : 'lazy'"
                     decoding="async"
                     :alt="`${memberStamps[idx]?.label} gold line-art stamp for ${person.name}`"
@@ -128,10 +133,10 @@ function toggleFlip(idx) {
                 <!-- BACK SIDE: Full-colour Warisan Malaysia heritage stamp -->
                 <span class="stamp-face stamp-back">
                   <img
+                    v-if="requested.has(idx)"
                     :src="memberStamps[idx]?.back"
                     width="380"
                     height="540"
-                    loading="lazy"
                     decoding="async"
                     :alt="`${memberStamps[idx]?.label} full-colour Warisan Malaysia stamp for ${person.name}`"
                     class="stamp-img"

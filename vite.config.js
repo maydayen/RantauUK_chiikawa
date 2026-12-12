@@ -23,7 +23,8 @@ export default defineConfig({
     tailwindcss(),
     {
       name: "rantau-page-descriptions",
-      transformIndexHtml(_, context) {
+      transformIndexHtml(html, context) {
+        if (/<meta\s+name="description"/i.test(html)) return;
         const segment = context.path.split("/")[1];
         const name = ["", "index.html", "about"].includes(segment)
           ? "home"
@@ -37,13 +38,18 @@ export default defineConfig({
       },
     },
     {
-      name: "rantau-home-preload",
+      name: "rantau-route-preload",
       apply: "build",
       transformIndexHtml(_, { path, bundle }) {
-        if (!["/index.html", "/about/index.html"].includes(path)) return;
-        // Start the lazy route and its data alongside Vue on direct visits.
+        // Discover the requested route before Vue starts. History has its own hints.
+        const segment = path.split("/")[1];
+        if (segment === "history") return;
+        const page = ["index.html", "about", ""].includes(segment)
+          ? "Home"
+          : segment[0].toUpperCase() + segment.slice(1);
         return Object.values(bundle)
-          .filter(({ fileName }) => /^assets\/(Home|contents)-[^/]+\.js$/.test(fileName))
+          .filter((chunk) => chunk.type === "chunk" &&
+            (chunk.name === page || chunk.name === "contents"))
           .map(({ fileName }) => ({
             tag: "link",
             attrs: { rel: "modulepreload", crossorigin: true, href: "/" + fileName },

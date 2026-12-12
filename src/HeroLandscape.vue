@@ -1,6 +1,8 @@
 <template>
   <img
     src="/hero/landscape-base.svg"
+    srcset="/hero/landscape-base-mobile.webp 1280w, /hero/landscape-base.svg 2720w"
+    sizes="(max-width: 760px) 100vw, 2720px"
     width="2720"
     height="1530"
     fetchpriority="high"
@@ -29,6 +31,8 @@
   />
   <img
     src="/hero/hibiscus.svg"
+    srcset="/hero/hibiscus-mobile.webp 1280w, /hero/hibiscus.svg 2720w"
+    sizes="(max-width: 760px) 100vw, 2720px"
     width="2720"
     height="1530"
     decoding="async"

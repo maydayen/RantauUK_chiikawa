@@ -352,6 +352,7 @@ const valueDetails = [
                   width="340"
                   height="470"
                   loading="lazy"
+                  fetchpriority="low"
                   decoding="async"
                   :alt="`${item.title} — Malaysia Truly Asia commemorative stamp`"
                   class="journey-stamp-img"

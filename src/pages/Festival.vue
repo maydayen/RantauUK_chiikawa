@@ -267,7 +267,7 @@ function popCracker(e) {
       <h1>{{ f.name }}</h1>
       <div class="split">
         <div>
-          <h3>{{ f.tagline }}</h3>
+          <h2 class="lead">{{ f.tagline }}</h2>
           <p>{{ f.description }}</p>
           <div class="actions">
             <button class="btn gold" @click="emit('show', f.ctas[0].label)">
@@ -307,6 +307,10 @@ function popCracker(e) {
               <img
                 v-if="!artFailed"
                 class="venue-artwork base"
+                width="1344"
+                height="756"
+                :srcset="zoomed ? undefined : '/images/riverside-fields-festival-768.webp 768w, /images/riverside-fields-festival.jpg 1344w'"
+                sizes="(max-width: 760px) 89vw, 650px"
                 :style="{ transformOrigin: origin }"
                 src="/images/riverside-fields-festival.jpg"
                 alt="Festival Rantau 2027 at Riverside Fields, London — daytime"
@@ -396,12 +400,22 @@ function popCracker(e) {
           >
             <div :key="pcIndex" class="postcard-inner">
               <div class="postcard-face postcard-front" :aria-hidden="pcFlipped">
-                <img loading="lazy" decoding="async" :fetchpriority="pcIndex === 0 ? 'low' : 'auto'" :src="stamps[pcIndex].src" :alt="stamps[pcIndex].alt" />
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  width="1344"
+                  height="756"
+                  :fetchpriority="pcIndex === 0 ? 'low' : 'auto'"
+                  :srcset="pcIndex === 0 ? '/images/food-stalls-768.webp 768w, /images/food-stalls.jpg 1344w' : undefined"
+                  sizes="(max-width: 760px) 80vw, 680px"
+                  :src="stamps[pcIndex].src"
+                  :alt="stamps[pcIndex].alt"
+                />
                 <span class="postcard-tag">{{ stamps[pcIndex].label }}</span>
                 <span class="postcard-hint front-hint">Read details →</span>
               </div>
               <div class="postcard-face postcard-back" :aria-hidden="!pcFlipped">
-                <h4>{{ stamps[pcIndex].label }}</h4>
+                <h3>{{ stamps[pcIndex].label }}</h3>
                 <p class="postcard-message">{{ stamps[pcIndex].back }}</p>
                 <p class="postcard-meta">Riverside Fields, London · Festival Rantau 2027</p>
                 <span class="postcard-hint">← Back to photo</span>
@@ -619,7 +633,8 @@ function popCracker(e) {
   overflow: visible;
   overflow-wrap: anywhere;
 }
-.postcard-back h4 {
+.postcard-back h3 {
+  margin: 0;
   color: #92351f;
   font-size: 1.35rem;
   text-wrap: balance;
