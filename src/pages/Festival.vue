@@ -177,6 +177,8 @@ const icon = (hint) => {
 // Firecracker bursts: clicking anywhere on the navy hero spawns a
 // firecracker at the click point with a random colour and burst pattern.
 const crackers = ref([]);
+const burstTimers = new Set();
+onUnmounted(() => burstTimers.forEach(id => clearTimeout(id)));
 let crackerId = 0;
 const crackerColors = [
   "#F5C400", "#B4182D", "#FF7A3D", "#59C9A5", "#7EB6FF", "#FF9BC4",
@@ -205,7 +207,8 @@ function pickSize() {
   return "small";
 }
 function popCracker(e) {
-  if (e.target.closest(".tickets, .postcards")) return;
+  if (e.target.closest("button, a, .tickets, .postcards, .artwork-card") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const section = e.currentTarget;
   const r = section.getBoundingClientRect();
   const color = crackerColors[Math.floor(Math.random() * crackerColors.length)];
@@ -234,9 +237,11 @@ function popCracker(e) {
     sparks,
   });
   // Grand bursts linger longer before cleanup.
-  setTimeout(() => {
+  const timer = setTimeout(() => {
+    burstTimers.delete(timer);
     crackers.value = crackers.value.filter((c) => c.id !== id);
   }, size === "grand" ? 3000 : 2100);
+  burstTimers.add(timer);
 }
 </script>
 <template>

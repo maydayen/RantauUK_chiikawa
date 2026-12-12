@@ -310,6 +310,13 @@ onUnmounted(() => cleanup?.());
   .paused :is(.vine, .petal, .frond) {
     animation-play-state: paused;
   }
+  /* Keep the two moving fabric layers on phones without repainting
+     every repeated SVG petal and vine during navigation. */
+  @media (max-width: 767px) {
+    .vine, .petal, .frond {
+      animation: none;
+    }
+  }
   @keyframes draw {
     from {
       stroke-dashoffset: 1;

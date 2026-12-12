@@ -34,7 +34,8 @@ function close() {
   }
 }
 function align() {
-  if (window.innerWidth >= 940) menu.value = false;
+  if (!matchMedia("(min-width: 940px)").matches) return;
+  menu.value = false;
   requestAnimationFrame(() => {
     if (!nav.value) return;
     const link = nav.value.querySelector("[aria-current]");

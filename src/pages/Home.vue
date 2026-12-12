@@ -24,11 +24,18 @@ async function readLetter() {
   deck.focus({ preventScroll: true });
   deck.scrollIntoView({ block: "start" });
 }
+// Let Vue Router restore the destination scroll position before checking it.
+let initialFrame;
 onMounted(() => {
-  window.addEventListener("scroll", checkScroll, { passive: true });
-  checkScroll();
+  initialFrame = requestAnimationFrame(() => {
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    checkScroll();
+  });
 });
-onUnmounted(() => window.removeEventListener("scroll", checkScroll));
+onUnmounted(() => {
+  cancelAnimationFrame(initialFrame);
+  window.removeEventListener("scroll", checkScroll);
+});
 </script>
 <template>
   <div id="about" class="desk">
