@@ -28,10 +28,25 @@
   margin: auto;
 }
 .notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   text-align: center;
-  background: #fae9bf;
-  padding: 5px;
-  font-size: 12px;
+  background: #f4dd9e;
+  border-bottom: 1px solid #a9761f;
+  padding: 7px 12px;
+  font: bold 13px/1.35 Arial, sans-serif;
+  letter-spacing: 0.04em;
+  color: #5a3405;
+}
+.notice .dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 2.5px #ffffffaa;
 }
 header {
   position: sticky;
@@ -105,6 +120,20 @@ summary {
 .cards button:hover {
   transform: translateY(-3px);
   box-shadow: 0 5px 0 #112f4626;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn span {
+    display: inline-block;
+    transition: translate 0.22s ease;
+  }
+  .btn:is(:hover, :focus-visible) span {
+    translate: 3px 0;
+  }
+  .btn:active {
+    transform: translateY(-1px) scale(0.98);
+    box-shadow: 0 2px 0 #112f4626;
+    transition-duration: 0.08s;
+  }
 }
 .burger {
   display: none;
@@ -650,10 +679,15 @@ main {
   position: fixed;
   inset: 0 0 auto;
   z-index: 21;
-  line-height: 18px;
+}
+@media (max-width: 510px) {
+  .notice {
+    font-size: 12px;
+    gap: 7px;
+  }
 }
 #app {
-  padding-top: 120px;
+  padding-top: 128px;
 }
 html {
   scrollbar-gutter: stable;
@@ -665,7 +699,7 @@ html {
 }
 @media (max-width: 510px) {
   #app {
-    padding-top: 105px;
+    padding-top: 114px;
   }
 }
 @media (min-width: 940px) and (max-width: 1020px) {

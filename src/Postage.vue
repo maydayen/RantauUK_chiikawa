@@ -218,18 +218,20 @@ const pressed = ref(false);
     <svg
       :key="'ink' + page"
       class="cancel"
-      viewBox="0 0 210 110"
+      viewBox="0 0 130 130"
       stroke="currentColor"
       fill="none"
-      stroke-width="2"
+      stroke-width="2.6"
       aria-hidden="true"
     >
-      <circle cx="155" cy="55" r="48" />
-      <circle cx="155" cy="55" r="42" />
-      <path
-        v-for="i in 4"
-        :key="i"
-        :d="'M2 ' + (21 + i * 13) + 'q29-15 58 0t60 0'"
+      <circle cx="65" cy="65" r="60" stroke-width="3.4" />
+      <circle cx="65" cy="65" r="52" stroke-width="2.2" />
+      <circle
+        cx="65"
+        cy="65"
+        r="56"
+        stroke-width="1.6"
+        stroke-dasharray="2.5 4.5"
       />
       <g
         fill="currentColor"
@@ -237,8 +239,15 @@ const pressed = ref(false);
         text-anchor="middle"
         font-family="Georgia"
       >
-        <text x="155" y="51" font-size="14">RANTAU UK</text>
-        <text x="155" y="73" font-size="22">{{ data.about.founded }}</text>
+        <text x="65" y="44" font-size="15" letter-spacing="1.5" textLength="88" lengthAdjust="spacingAndGlyphs">
+          RANTAU UK
+        </text>
+        <text x="65" y="80" font-size="30" font-weight="bold">
+          {{ data.about.founded }}
+        </text>
+        <text x="65" y="98" font-size="10.5" letter-spacing="1.2" textLength="82" lengthAdjust="spacingAndGlyphs">
+          LONDON · DEMO
+        </text>
       </g>
     </svg>
     <button
@@ -286,12 +295,13 @@ figure > svg:first-child {
 }
 .cancel {
   position: absolute;
-  width: 60%;
-  bottom: -7%;
-  left: -31%;
+  width: 66%;
+  max-width: 240px;
+  bottom: -17%;
+  right: -21%;
   color: #843a2b;
-  transform: rotate(-17deg);
-  opacity: 0.8;
+  transform: rotate(-14deg);
+  opacity: 0.85;
 }
 .active .cancel {
   opacity: 1;
@@ -303,42 +313,59 @@ figure > svg:first-child {
 @media (prefers-reduced-motion: no-preference) {
   .head {
     transform-origin: 0 -139px;
-    transition: transform 0.4s cubic-bezier(0.3, 0.8, 0.35, 1);
+    transition: transform 0.55s cubic-bezier(0.34, 1.3, 0.4, 1);
   }
   .active .head {
-    transform: rotate(6deg);
+    transform: rotate(7deg) translateY(2px);
   }
   .active .younger .head {
-    transform: rotate(-8deg);
+    transform: rotate(-9deg) translateY(3px);
     transition-delay: 0.09s;
+  }
+  /* the body leans gently against the tilt */
+  .active use {
+    transform: rotate(-1.2deg);
+    transition: transform 0.55s ease;
+  }
+  .active .younger use {
+    transform: rotate(1deg);
   }
   .eye {
     transform-origin: 9px -177px;
   }
+  /* an idle blink every few seconds, offset per bird so it never looks queued */
+  .eye {
+    animation: blink 5.4s 2.1s infinite;
+  }
   .active .eye {
-    animation: blink 0.23s 0.12s;
+    animation: blink 0.23s 0.12s 2, blink 5.4s 2.6s infinite;
   }
   .active .younger .eye {
-    animation-delay: 0.36s;
+    animation: blink 0.23s 0.36s 2, blink 5.4s 4.3s infinite;
   }
   @keyframes blink {
-    45%,
-    55% {
+    0%,
+    3.2%,
+    4.4%,
+    100% {
+      transform: scaleY(1);
+    }
+    3.8% {
       transform: scaleY(0.09);
     }
   }
   .cancel {
-    transform-origin: 74% 50%;
+    transform-origin: 50% 50%;
     animation: press 0.3s 0.19s backwards;
   }
   @keyframes press {
     65% {
-      transform: rotate(-17deg) scale(0.97);
+      transform: rotate(-14deg) scale(0.97);
       opacity: 1;
-      stroke-width: 3px;
+      stroke-width: 3.6px;
     }
     from {
-      transform: rotate(-21deg) scale(1.28);
+      transform: rotate(-18deg) scale(1.24);
       opacity: 0.1;
     }
   }

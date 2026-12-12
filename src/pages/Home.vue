@@ -33,8 +33,32 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
     <div class="backdrop"><BatikEdges /></div>
     <div class="intro">
       <div class="stack">
-        <div class="envelope" aria-hidden="true"><div class="flap"></div></div>
-        <div class="card">
+        <div class="envelope" aria-hidden="true">
+          <div class="flap"></div>
+        </div>
+          <div class="card">
+            <div class="seal" aria-hidden="true">
+              <svg viewBox="-53 -53 106 106">
+                <defs>
+                  <radialGradient id="sealShade" cx=".35" cy=".3" r="1">
+                    <stop stop-color="#ffffff38" />
+                    <stop offset=".55" stop-color="#ffffff00" />
+                    <stop offset="1" stop-color="#00000055" />
+                  </radialGradient>
+                </defs>
+                <circle r="46" fill="#a02318" />
+                <circle r="46" fill="url(#sealShade)" />
+                <g
+                  v-for="n in 5"
+                  :key="n"
+                  :transform="'rotate(' + n * 72 + ')'"
+                  fill="#e9dcc0"
+                >
+                  <path d="M0 0C-24-14-11-34 0-29C13-34 23-13 0 0" />
+                </g>
+                <circle r="9" fill="#e9dcc0" />
+              </svg>
+            </div>
           <div class="message">
             <small>{{ a.full_name }}</small>
             <h1>
@@ -100,7 +124,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   position: relative;
   isolation: isolate;
 
-  margin-top: -120px;
+  margin-top: -128px;
 }
 .backdrop {
   position: sticky;
@@ -114,7 +138,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding: clamp(198px, 25vh, 260px) 0 9vh;
+  padding: clamp(206px, 25vh, 268px) 0 9vh;
 }
 #letters {
   width: min(79%, 1080px);
@@ -144,9 +168,27 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   --rise: clamp(68px, 11vh, 108px);
   inset: 0 1% -5%;
   z-index: -3;
-  background: url(/paper.svg), linear-gradient(160deg, #dcad71, #c89051);
-  box-shadow: 0 9px 16px #49291535;
+  background:
+    url(/paper.svg),
+    linear-gradient(160deg, #dcad71, #c89051);
+  box-shadow:
+    0 1px 0 #ffe7b866,
+    inset 0 14px 22px -14px #7c4a1d66,
+    inset 0 -20px 30px -18px #5e34105c,
+    0 9px 16px #49291535,
+    0 26px 44px -18px #3d22103d;
   border-radius: 5px;
+}
+/* side pocket creases + a shadow line where the flap tip meets the body */
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(24deg, #7c4a1d26 3%, #0000 18%),
+    linear-gradient(-24deg, #7c4a1d26 3%, #0000 18%),
+    linear-gradient(180deg, #6b3d16 3%, #a9713b40 9%, #0000 22%);
 }
 .envelope::after {
   content: "";
@@ -170,6 +212,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   transform-origin: center bottom;
   clip-path: polygon(0 100%, 49% 0, 51% 0, 100% 100%);
   background: url(/paper.svg), #ac723d;
+  box-shadow: inset 0 6px 10px -6px #5e341066;
 }
 .flap::before,
 .flap::after {
@@ -178,6 +221,9 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   inset: 4px 14px 0;
   clip-path: inherit;
   background: url(/paper.svg), #f3d29d;
+}
+.flap::before {
+  box-shadow: inset 0 -3px 7px -3px #8a55223d;
 }
 .flap::after {
   inset: 13px 45px 0;
@@ -202,6 +248,21 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
     );
 }
 
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -58%;
+  width: clamp(44px, 4.6vw, 64px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 4px #4a240e55);
+  z-index: 3;
+}
+.seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 .envelope {
   perspective: 950px;
 }
@@ -248,9 +309,10 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
 }
 @media (min-width: 801px) {
   .print :deep(.cancel) {
-    width: 49%;
-    left: -18%;
-    bottom: -9%;
+    width: 52%;
+    left: auto;
+    bottom: -15%;
+    right: -22%;
   }
 }
 .message {
@@ -384,7 +446,7 @@ dd {
 }
 @media (max-width: 800px) {
   .intro {
-    padding: 172px 0 80px;
+    padding: 180px 0 80px;
   }
   .stack,
   #letters {
@@ -392,6 +454,9 @@ dd {
   }
   .envelope {
     --rise: 48px;
+  }
+  .seal {
+    width: 40px;
   }
   .card {
     grid-template-columns: 100%;
@@ -418,13 +483,16 @@ dd {
 }
 @media (max-width: 510px) {
   .desk {
-    margin-top: -105px;
+    margin-top: -114px;
   }
   .intro {
-    padding-top: 149px;
+    padding-top: 157px;
   }
   .envelope {
     --rise: 43px;
+  }
+  .seal {
+    width: 36px;
   }
   .card {
     padding: 26px 6% 15px;
@@ -449,6 +517,23 @@ dd {
 @media (prefers-reduced-motion: no-preference) {
   .flap {
     animation: unseal 0.58s cubic-bezier(0.22, 0.75, 0.28, 1) both;
+  }
+  .seal {
+    animation: seal 0.4s 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  @keyframes unseal {
+    from {
+      transform: rotateX(-165deg);
+    }
+    to {
+      transform: rotateX(0);
+    }
+  }
+  @keyframes seal {
+    from {
+      transform: scale(1.6);
+      opacity: 0;
+    }
   }
   .stack::before,
   .stack::after {
@@ -478,7 +563,7 @@ dd {
 }
 @media (max-height: 740px) and (min-width: 801px) {
   .intro {
-    padding-top: 165px;
+    padding-top: 173px;
   }
   .envelope {
     --rise: 55px;
@@ -493,10 +578,13 @@ dd {
 }
 @media (max-width: 360px) {
   .intro {
-    padding-top: 135px;
+    padding-top: 143px;
   }
   .envelope {
     --rise: 33px;
+  }
+  .seal {
+    width: 30px;
   }
 }
 </style>

@@ -91,6 +91,7 @@ function show(title, person = null, selected = null) {
 </script>
 <template>
   <div class="notice" role="region" aria-label="Demo disclaimer">
+    <span class="dot" aria-hidden="true"></span>
     Demo content — fictional organisation
   </div>
   <a href="#content" class="skip" @click.prevent="main.focus()"
@@ -249,14 +250,30 @@ function show(title, person = null, selected = null) {
 }
 @media (prefers-reduced-motion: no-preference) {
   .blossom g path {
+    transform-origin: 0 -12px;
     transform: scale(0.93);
     transition: transform 0.36s cubic-bezier(0.2, 1.55, 0.46, 1);
   }
+  /* a slow, subtle bloom: petals breathe open, staggered around the flower */
+  .blossom g path {
+    animation: bloom 5.2s ease-in-out infinite;
+  }
   .brand:is(:hover, :focus-visible) .blossom g path {
+    animation: none;
     transform: rotate(15deg) scale(1.12);
   }
   .brand:active .blossom g path {
     transform: scale(0.82);
+  }
+  @keyframes bloom {
+    0%,
+    68%,
+    100% {
+      transform: scale(0.96);
+    }
+    40% {
+      transform: scale(1.03);
+    }
   }
 }
 </style>
