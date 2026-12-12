@@ -601,11 +601,13 @@ main {
 
 /* Floating navigation stays in flow until it reaches the viewport inset. */
 .dock {
-  position: sticky;
-  top: 12px;
+  position: fixed;
+  top: 38px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 20;
   width: min(96%, 1200px);
-  margin: 16px auto;
+  margin: 0;
   border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
   background: color-mix(in srgb, var(--paper) 93%, transparent);
   backdrop-filter: blur(18px);
@@ -677,7 +679,7 @@ main {
   width: 100%;
   pointer-events: none;
 }
-@media (max-width: 1020px) {
+@media (max-width: 939px) {
   .dock .row .theme {
     margin-left: auto;
   }
@@ -718,8 +720,7 @@ main {
 }
 @media (max-width: 510px) {
   .dock {
-    top: 7px;
-    margin: 10px auto;
+    top: 35px;
   }
   .dock .row {
     height: 58px;
@@ -764,5 +765,36 @@ main {
       opacity: 0;
       transform: translateY(7px);
     }
+  }
+}
+
+.notice {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 21;
+  line-height: 18px;
+}
+#app {
+  padding-top: 120px;
+}
+html {
+  scrollbar-gutter: stable;
+  scroll-padding-top: 122px;
+}
+.dock :focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+@media (max-width: 510px) {
+  #app {
+    padding-top: 105px;
+  }
+}
+@media (min-width: 940px) and (max-width: 1020px) {
+  .dock nav a {
+    padding: 10px 7px;
+  }
+  .dock .brand {
+    font-size: 22px;
   }
 }

@@ -1,13 +1,18 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
-import Skyline from "../Skyline.vue";
+import Heritage from "../Heritage.vue";
 import data from "../../contents.json";
 const a = data.about;
+const hero = ref(null);
+function scrollArt() {
+  hero.value?.style.setProperty("--rise", Math.min(14, scrollY * 0.04) + "px");
+}
 const facts = ref(null);
 const progress = ref(1);
 let frame, observer;
 onMounted(() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  window.addEventListener("scroll", scrollArt, { passive: true });
   observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
@@ -22,6 +27,7 @@ onMounted(() => {
   observer.observe(facts.value);
 });
 onUnmounted(() => {
+  window.removeEventListener("scroll", scrollArt);
   observer?.disconnect();
   cancelAnimationFrame(frame);
 });
@@ -48,7 +54,7 @@ function tilt(event) {
 }
 </script>
 <template>
-  <section id="home" class="wrap hero" @pointermove="tilt">
+  <section ref="hero" id="home" class="wrap hero" @pointermove="tilt">
     <div class="copy">
       <small><i></i>{{ a.full_name }}</small>
       <h1>Far from home,<br /><em>close at heart.</em></h1>
@@ -62,7 +68,7 @@ function tilt(event) {
         }}</RouterLink>
       </div>
     </div>
-    <Skyline class="art" />
+    <Heritage class="art" />
   </section>
   <div ref="facts" class="dark">
     <div class="wrap stats">
@@ -95,10 +101,24 @@ function tilt(event) {
     font-size: clamp(43px, 12vw, 78px);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+
+.hero::before {
+  mask: none;
+  opacity: 0.18;
+  background: radial-gradient(currentColor 0.55px, transparent 0.8px) 0 0/5px
+    5px;
+}
+.hero::after {
+  background: linear-gradient(90deg, var(--paper) 5%, transparent 90%);
+}
+.art {
+  width: 104%;
+  margin-left: -2%;
+}
+@media (max-width: 760px) {
   .art {
-    transform: translateX(var(--shift, 0));
-    transition: transform 0.4s ease-out;
+    width: 100%;
+    margin: auto;
   }
 }
 </style>

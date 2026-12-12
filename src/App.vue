@@ -7,13 +7,19 @@ const { about: a, flagship_event: f, contact } = data;
 const menu = ref(false);
 const route = useRoute();
 const router = useRouter();
-const links = router.options.routes.filter((r) => !r.aliasOf && r.name !== "join");
+const links = router.options.routes.filter(
+  (r) => !r.aliasOf && r.name !== "join",
+);
 const bar = ref(),
   trigger = ref(),
   nav = ref(),
   main = ref();
 function dismiss(event) {
-  if (!bar.value.contains(event.target)) menu.value = false;
+  if (
+    !nav.value.contains(event.target) &&
+    !trigger.value.contains(event.target)
+  )
+    menu.value = false;
 }
 function close() {
   if (menu.value) {
@@ -22,6 +28,7 @@ function close() {
   }
 }
 function align() {
+  if (window.innerWidth >= 940) menu.value = false;
   const link = nav.value.querySelector("[aria-current]");
   const el = nav.value.style;
   el.setProperty("--x", (link?.offsetLeft || 0) + "px");
@@ -83,7 +90,9 @@ function show(title, person = null, selected = null) {
 }
 </script>
 <template>
-  <div class="notice">Demo content — fictional organisation</div>
+  <div class="notice" role="region" aria-label="Demo disclaimer">
+    Demo content — fictional organisation
+  </div>
   <header ref="bar" class="dock" @keydown.esc="close">
     <div class="wrap row">
       <RouterLink class="brand" to="/" @click="menu = false"
