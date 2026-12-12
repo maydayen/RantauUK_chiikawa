@@ -174,8 +174,8 @@ const pressed = ref(false);
           />
           <g
             v-for="(pose, index) in [
-              'translate(117 259) scale(.84)',
-              'translate(293 312) rotate(-13) scale(-.67 .67)',
+              'translate(107 256) scale(.84)',
+              'translate(301 316) rotate(-10) scale(-.67 .67)',
             ]"
             :key="pose"
             :transform="pose"
@@ -259,7 +259,14 @@ const pressed = ref(false);
         text-anchor="middle"
         font-family="Georgia"
       >
-        <text x="65" y="58" font-size="17" letter-spacing="1.8" textLength="86" lengthAdjust="spacingAndGlyphs">
+        <text
+          x="65"
+          y="58"
+          font-size="17"
+          letter-spacing="1.8"
+          textLength="86"
+          lengthAdjust="spacingAndGlyphs"
+        >
           RANTAU UK
         </text>
         <text x="65" y="94" font-size="30" font-weight="bold">
@@ -336,40 +343,38 @@ figure > svg:first-child {
     transform: rotate(-6deg) translateY(-3px);
   }
   .active .younger .head {
-    transform: rotate(9deg) translateY(-4px);
+    transform: rotate(5deg) translateY(-2px);
     transition-delay: 0.09s;
   }
-  /* the body leans gently with the tilt, away from the other bird —
-     scoped to the hornbill pair wrapper only, never the leaflet uses */
-  .active :is(use, g)[href*="-pair"] {
-    transform: rotate(1.2deg);
-    transition: transform 0.55s ease;
-  }
-  .active .younger :is(use, g)[href*="-pair"] {
-    transform: rotate(-1deg);
-  }
-  .eye {
+  .head .eye {
     transform-origin: 9px -177px;
+    animation: blink 5.6s 1.7s infinite;
   }
-  /* an idle blink every few seconds, offset per bird so it never looks queued */
-  .eye {
-    animation: blink 5.4s 2.1s infinite;
+  .younger .head .eye {
+    animation-delay: 3.3s;
   }
-  .active .eye {
-    animation: blink 0.23s 0.12s 2, blink 5.4s 2.6s infinite;
+  .active .head .eye {
+    animation:
+      curious-blink 0.22s 0.1s,
+      blink 5.6s 2s infinite;
   }
-  .active .younger .eye {
-    animation: blink 0.23s 0.36s 2, blink 5.4s 4.3s infinite;
+  .active .younger .head .eye {
+    animation-delay: 0.34s, 3.6s;
+  }
+  @keyframes curious-blink {
+    45%,
+    55% {
+      transform: scaleY(0.08);
+    }
   }
   @keyframes blink {
     0%,
-    3.2%,
-    4.4%,
+    4%,
     100% {
       transform: scaleY(1);
     }
-    3.8% {
-      transform: scaleY(0.09);
+    2% {
+      transform: scaleY(0.08);
     }
   }
   /* gentle foliage sway on the inner use, 2-3 degrees, around the leaf stem;
@@ -401,7 +406,7 @@ figure > svg:first-child {
       stroke-width: 3.6px;
     }
     from {
-      transform: rotate(-18deg) scale(1.24);
+      transform: rotate(-18deg) scale(1.04);
       opacity: 0.1;
     }
   }

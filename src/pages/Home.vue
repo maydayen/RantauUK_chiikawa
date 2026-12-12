@@ -36,29 +36,29 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
         <div class="envelope" aria-hidden="true">
           <div class="flap"></div>
         </div>
-          <div class="card">
-            <div class="seal" aria-hidden="true">
-              <svg viewBox="-53 -53 106 106">
-                <defs>
-                  <radialGradient id="sealShade" cx=".35" cy=".3" r="1">
-                    <stop stop-color="#ffffff38" />
-                    <stop offset=".55" stop-color="#ffffff00" />
-                    <stop offset="1" stop-color="#00000055" />
-                  </radialGradient>
-                </defs>
-                <circle r="46" fill="#a02318" />
-                <circle r="46" fill="url(#sealShade)" />
-                <g
-                  v-for="n in 5"
-                  :key="n"
-                  :transform="'rotate(' + n * 72 + ')'"
-                  fill="#e9dcc0"
-                >
-                  <path d="M0 0C-24-14-11-34 0-29C13-34 23-13 0 0" />
-                </g>
-                <circle r="9" fill="#e9dcc0" />
-              </svg>
-            </div>
+        <div class="card">
+          <div class="seal" aria-hidden="true">
+            <svg viewBox="-53 -53 106 106">
+              <defs>
+                <radialGradient id="sealShade" cx=".35" cy=".3" r="1">
+                  <stop stop-color="#ffffff38" />
+                  <stop offset=".55" stop-color="#ffffff00" />
+                  <stop offset="1" stop-color="#00000055" />
+                </radialGradient>
+              </defs>
+              <circle r="46" fill="#a02318" />
+              <circle r="46" fill="url(#sealShade)" />
+              <g
+                v-for="n in 5"
+                :key="n"
+                :transform="'rotate(' + n * 72 + ')'"
+                fill="#e9dcc0"
+              >
+                <path d="M0 0C-24-14-11-34 0-29C13-34 23-13 0 0" />
+              </g>
+              <circle r="9" fill="#e9dcc0" />
+            </svg>
+          </div>
           <div class="message">
             <small>{{ a.full_name }}</small>
             <h1>
@@ -168,9 +168,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   --rise: clamp(68px, 11vh, 108px);
   inset: 0 1% -5%;
   z-index: -3;
-  background:
-    url(/paper.svg),
-    linear-gradient(160deg, #dcad71, #c89051);
+  background: url(/paper.svg), linear-gradient(160deg, #dcad71, #c89051);
   box-shadow:
     0 1px 0 #ffe7b866,
     inset 0 14px 22px -14px #7c4a1d66,
@@ -307,12 +305,45 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   outline: 1px solid #ad82564a;
   outline-offset: -12px;
 }
+.print {
+  --ink-size: clamp(88px, 8vw, 112px);
+}
+.print :deep(.cancel) {
+  width: var(--ink-size);
+  bottom: calc(5% - var(--ink-size) - 7px);
+  right: 5%;
+  color: #772e20;
+  opacity: 1;
+}
+.print :deep(.cancel circle:first-child) {
+  fill: #fff9e9;
+}
 @media (min-width: 801px) {
-  .print :deep(.cancel) {
-    width: 44%;
-    left: auto;
-    bottom: -23%;
-    right: -18%;
+  .print {
+    margin-bottom: 32px;
+  }
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .links a,
+  .links .btn span {
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .links .btn:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px #75211130;
+  }
+  .links .btn:is(:hover, :focus-visible) span {
+    transform: translateX(3px);
+  }
+  .links a:active {
+    transform: translateY(1px);
   }
 }
 .message {
@@ -469,13 +500,14 @@ dd {
   .print {
     grid-row: 3;
     width: clamp(130px, 36vw, 205px);
-    margin: 15px auto 9px;
+    margin: 15px auto 90px;
+    --ink-size: 80px;
   }
   h1 {
     font-size: clamp(34px, 9vw, 57px);
   }
   .links {
-    margin-top: 16px;
+    margin-top: 6px;
   }
   .links a {
     font-size: 14px;
@@ -502,10 +534,10 @@ dd {
     letter-spacing: 0.08em;
   }
   p {
-    font-size: 15px;
+    font-size: 16px;
   }
   .links {
-    gap: 12px;
+    gap: 4px;
   }
   .links .btn {
     padding: 11px 14px;
@@ -520,14 +552,6 @@ dd {
   }
   .seal {
     animation: seal 0.4s 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
-  }
-  @keyframes unseal {
-    from {
-      transform: rotateX(-165deg);
-    }
-    to {
-      transform: rotateX(0);
-    }
   }
   @keyframes seal {
     from {
