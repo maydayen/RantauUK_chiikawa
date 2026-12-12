@@ -1,7 +1,7 @@
 <script setup>
 import { useRoute, useRouter } from "vue-router";
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
-import data from "../contents.json";
+import data from "./app-shell.json";
 const { about: a, flagship_event: f, contact } = data;
 const menu = ref(false);
 const route = useRoute();

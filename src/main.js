@@ -2,7 +2,7 @@ import { createApp } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 import App from "./App.vue";
 import "./style.css";
-import { descriptions } from "./descriptions.js";
+import { descriptions } from "./descriptions-runtime.js";
 
 const pages = import.meta.glob(["./pages/*.vue", "!./pages/About.vue"]);
 const routes = Object.entries({

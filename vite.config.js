@@ -36,5 +36,25 @@ export default defineConfig({
         ];
       },
     },
+    {
+      name: "rantau-history-chunk-preload",
+      // Replace the placeholder hints in history/index.html with the real
+      // hashed chunk URLs once the bundle is written.
+      enforce: "post",
+      transformIndexHtml(html, context) {
+        if (!html.includes("__HISTORY_CHUNK__")) return html;
+        const bundle = context.bundle || {};
+        const find = (prefix) =>
+          Object.keys(bundle).find(
+            (f) => f.startsWith(prefix) && f.endsWith(".js"),
+          );
+        const history = find("assets/History-");
+        const contents = find("assets/contents-");
+        if (!history || !contents) return html;
+        return html
+          .replaceAll("/__HISTORY_CHUNK__", "/" + history)
+          .replaceAll("/__CONTENTS_CHUNK__", "/" + contents);
+      },
+    },
   ],
 });

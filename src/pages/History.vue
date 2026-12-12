@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
                   :srcset="`/images/history/${m.year}-580.webp 580w, /images/history/${m.year}.webp 960w`"
                   sizes="(max-width: 760px) 78vw, 420px"
                   :alt="`${m.year} — ${m.title}`"
-                  :loading="i === 0 ? 'eager' : 'lazy'"
+                  :loading="i < 3 ? 'eager' : 'lazy'"
                   :fetchpriority="i === 0 ? 'high' : 'low'"
                   :width="imageDims[m.year].w"
                   :height="imageDims[m.year].h"
@@ -613,7 +613,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: url("/images/history/paper-grain.webp");
+  background-image: url("/images/history/paper-grain.avif");
   background-size: 256px 256px;
   opacity: 0.07;
 }
