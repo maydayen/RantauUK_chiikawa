@@ -3,8 +3,14 @@ import { ref, onMounted, onUnmounted } from "vue";
 import PostcardScene from "./PostcardScene.vue";
 import PostcardStamp from "./PostcardStamp.vue";
 import data from "../contents.json";
+defineProps({ opened: Boolean });
 const a = data.about;
 const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
+// Keep the copy in contents.json and add emphasis only to matching phrases.
+const highlights = /('merantau'|'Anak rantau'|six students|Aberdeen to Plymouth|biggest Malaysian festival in Europe|run by volunteers)/;
+const paragraphs = [a.name_meaning, a.description].map((text) =>
+  text.split(/(?<=\.)\s+/).map((sentence) => sentence.split(highlights)),
+);
 const page = ref(0);
 const papers = ref();
 const card = ref();
@@ -43,7 +49,6 @@ function endSwipe(event) {
     turn(dx < 0 ? 1 : -1);
 }
 
-const number = (n) => String(n).padStart(2, "0");
 function turn(step) {
   slide?.cancel();
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
@@ -70,6 +75,7 @@ function turn(step) {
 <template>
   <div
     class="deck"
+    tabindex="-1"
     role="region"
     aria-label="About Rantau UK postcards"
     aria-roledescription="carousel"
@@ -85,7 +91,8 @@ function turn(step) {
       @touchcancel="cancelSwipe"
     >
       <div class="postcard" ref="card">
-        <PostcardScene :page="page" :visible="visible" class="art" />
+        <PostcardScene v-if="opened" :page="page" :visible="visible" class="art" />
+        <div v-else class="art placeholder" aria-hidden="true"></div>
         <div class="writing">
           <div :key="page" class="postal" aria-hidden="true">
             <svg
@@ -126,7 +133,7 @@ function turn(step) {
                 :d="'M89 ' + (14 + n * 10) + ' q12 -7 24 0t24 0t24 0'"
               />
             </svg>
-            <span><PostcardStamp :page="page" /></span>
+            <span><PostcardStamp v-if="opened" :page="page" /></span>
           </div>
           <div class="messages">
             <div
@@ -137,11 +144,17 @@ function turn(step) {
               :aria-hidden="page !== i"
             >
               <h2>{{ title }}</h2>
-              <p v-if="i === 0">{{ a.name_meaning }}</p>
-              <template v-else-if="i === 1"
-                ><p>{{ a.description }}</p>
-                <strong>{{ a.founded }} · {{ a.based_in }}</strong></template
-              >
+              <template v-if="i < 2">
+                <p v-for="(parts, n) in paragraphs[i]" :key="n">
+                  <template v-for="(part, k) in parts" :key="k">
+                    <strong v-if="k % 2">{{ part }}</strong>
+                    <template v-else>{{ part }}</template>
+                  </template>
+                </p>
+                <div v-if="i === 1" class="origin">
+                  <strong>{{ a.founded }}</strong> · {{ a.based_in }}
+                </div>
+              </template>
               <dl v-else-if="i === 2">
                 <div v-for="fact in a.key_facts" :key="fact.label">
                   <dt>{{ fact.label }}</dt>
@@ -160,19 +173,34 @@ function turn(step) {
     </div>
     <div class="pager">
       <button aria-label="Previous postcard" @click="turn(-1)">←</button>
-      <output aria-atomic="true"
-        ><span class="sr-only">{{ titles[page] }} — </span
-        >{{ number(page + 1) }}
-        <span>/ {{ number(titles.length) }}</span></output
-      >
+      <output aria-atomic="true">
+        {{ titles[page] }} — {{ page + 1 }} of {{ titles.length }}
+      </output>
       <button aria-label="Next postcard" @click="turn(1)">→</button>
     </div>
   </div>
 </template>
 <style scoped>
 .deck {
+  position: relative;
   color: #183b38;
+  font: 16px/1.65 Arial, sans-serif;
   min-width: 0;
+}
+.deck:focus-visible {
+  outline: 3px solid #123149;
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+/* Reserve the illustration's exact content box while the letter is sealed. */
+.placeholder {
+  box-sizing: border-box;
+  justify-self: center;
+}
+.placeholder::before {
+  content: "";
+  display: block;
+  aspect-ratio: 400 / 410;
 }
 .papers {
   position: relative;
@@ -195,7 +223,7 @@ function turn(step) {
 }
 .postcard {
   display: grid;
-  grid-template-columns: 45% 55%;
+  grid-template-columns: 42% 58%;
   align-items: center;
   border: clamp(7px, 1vw, 12px) solid transparent;
   background:
@@ -229,7 +257,7 @@ function turn(step) {
   display: flex;
   flex-direction: column;
   border-left: 1px solid #96643c70;
-  padding: 0 9% 0 8%;
+  padding: 0 7%;
 }
 .postal {
   display: flex;
@@ -279,16 +307,21 @@ h2 {
   text-wrap: balance;
 }
 p {
-  font: clamp(17px, 1.4vw, 21px)/1.65 Georgia;
+  font: inherit;
   margin: 0;
   text-wrap: pretty;
   background: repeating-linear-gradient(
     transparent 0 calc(1.65em - 1px),
-    #8f64452b calc(1.65em - 1px) 1.65em
+    #8f644511 calc(1.65em - 1px) 1.65em
   );
 }
+p + p {
+  margin-top: 12px;
+}
 strong {
-  display: block;
+  color: #24445c;
+}
+.origin {
   font-size: 14px;
   margin-top: 14px;
 }
@@ -302,45 +335,98 @@ li {
   border-bottom: 1px solid #92694a44;
 }
 dd {
+  margin: 0;
   font: 25px Georgia;
   color: #a33222;
 }
 .pager {
+  position: absolute;
+  inset: 0 -68px;
   display: flex;
-  width: max-content;
-  max-width: 100%;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin: 36px auto 0;
-  padding: 6px;
-  border-radius: 50px;
-  background: #fff9e9;
-  box-shadow: 0 3px 12px #54341829;
+  pointer-events: none;
 }
 .pager button {
-  width: 46px;
-  height: 46px;
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 0;
   background: #123f39;
   border-radius: 50%;
   color: white;
+  border: 3px solid #fff9e9;
+  box-shadow: 0 3px 12px #54341840;
+  cursor: pointer;
   font-size: 24px;
 }
 .pager button:is(:hover, :focus-visible) {
   background: #a33222;
 }
-output {
-  font: bold 17px Georgia;
-  letter-spacing: 1px;
+.pager button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
-output span {
-  color: #736044;
+.pager output {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .pager {
+    inset-inline: max(-50px, -6%);
+  }
+  .pager button {
+    width: 44px;
+    height: 44px;
+    border-width: 2px;
+  }
+}
+ul, dl {
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 761px) {
+  .deck, .papers {
+    scroll-margin-top: 59px;
+  }
+  .postcard {
+    padding-block: clamp(18px, 3svh, 34px);
+  }
+  .art {
+    max-width: 310px;
+  }
+  .postal {
+    margin-bottom: 10px;
+    margin-right: -3%;
+    margin-top: -5px;
+  }
+  .postal span {
+    width: clamp(46px, 6svh, 58px);
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: clamp(30px, 2.5vw, 32px);
+  }
+  li, dl div {
+    padding-block: 5px;
+  }
 }
 @media (max-width: 760px) {
+  .deck, .papers {
+    scroll-margin-top: 36px;
+  }
+  .deck {
+    font-size: 16px;
+  }
   .postcard {
     display: block;
     position: relative;
-    padding: 20px 6%;
+    padding: 18px max(24px, 5%);
   }
   .art {
     width: 46%;
@@ -363,7 +449,7 @@ output span {
     align-items: flex-end;
   }
   .postal span {
-    width: clamp(42px, 12vw, 62px);
+    width: clamp(38px, 10.5vw, 53px);
   }
   .postal > svg {
     width: clamp(82px, 24vw, 120px);
@@ -371,21 +457,17 @@ output span {
     transform: rotate(-12deg);
   }
   h2 {
-    font-size: clamp(25px, 6vw, 34px);
-    margin-bottom: 12px;
+    font-size: clamp(25px, 5.5vw, 28px);
+    margin: 0 0 12px;
   }
-  p {
-    font-size: 16px;
-  }
+
   dd {
     font-size: 20px;
   }
-  dl div {
-    font-size: 14px;
+  dl div, li {
+    padding-block: 5px;
   }
-  .pager {
-    margin-top: 24px;
-  }
+
 }
 .papers {
   touch-action: pan-y pinch-zoom;

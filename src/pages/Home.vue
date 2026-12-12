@@ -17,10 +17,12 @@ function reveal() {
 function checkScroll() {
   if (window.scrollY > 0) reveal();
 }
-function readLetter() {
+async function readLetter() {
   reveal();
-  nextTick(() => paper.value.focus({ preventScroll: true }));
-  paper.value.scrollIntoView({ block: "start" });
+  await nextTick();
+  const deck = paper.value.querySelector("[aria-roledescription=carousel]");
+  deck.focus({ preventScroll: true });
+  deck.scrollIntoView({ block: "start" });
 }
 onMounted(() => {
   window.addEventListener("scroll", checkScroll, { passive: true });
@@ -83,13 +85,10 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
     <div
       id="letters"
       ref="paper"
-      tabindex="-1"
-      role="region"
-      :aria-label="a.name"
       :class="{ opened }"
       :inert="!opened"
     >
-      <PostcardDeck />
+      <PostcardDeck :opened="opened" />
     </div>
   </div>
 </template>
@@ -98,6 +97,8 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   visibility: hidden;
 }
 .desk {
+  /* Keep the sticky batik inside the postcard section without trapping scroll. */
+  overflow: clip;
   position: relative;
   isolation: isolate;
 
@@ -112,13 +113,14 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   pointer-events: none;
 }
 .intro {
+  box-sizing: border-box;
   display: grid;
-  place-items: center;
+  place-items: start center;
   min-height: 100svh;
-  padding: clamp(206px, 25vh, 268px) 0 9vh;
+  padding: calc(132px + clamp(68px, 11svh, 108px)) 0 6svh;
 }
 #letters {
-  width: min(79%, 1080px);
+  width: min(79%, 950px);
   margin: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -142,7 +144,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
 }
 .envelope {
   position: absolute;
-  --rise: clamp(68px, 11vh, 108px);
+  --rise: clamp(68px, 11svh, 108px);
   inset: 0 1% -5%;
   z-index: -3;
   background: url(/paper.svg), linear-gradient(160deg, #dcad71, #c89051);
@@ -258,6 +260,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   z-index: -1;
 }
 .card {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 56% 44%;
   grid-template-rows: 1fr auto;
@@ -302,6 +305,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
 }
 .links a {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   min-height: 44px;
 }
@@ -357,12 +361,16 @@ p {
 .links a {
   font-size: 14px;
 }
+.links .link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.links a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
 .links .btn {
   background: #ae3724;
   padding: 13px 16px;
-}
-#letters {
-  outline: none;
 }
 @media (max-width: 800px) {
   .intro {
@@ -426,10 +434,15 @@ p {
     font-size: 16px;
   }
   .links {
+    flex-direction: column;
+    align-items: center;
     gap: 4px;
   }
   .links .btn {
-    padding: 11px 14px;
+    box-sizing: border-box;
+    justify-content: center;
+    width: 100%;
+    padding: 11px 8px;
   }
   .links a {
     font-size: 13px;
@@ -474,9 +487,9 @@ p {
     }
   }
 }
-@media (max-height: 740px) and (min-width: 801px) {
+@media (max-height: 800px) and (min-width: 801px) {
   .intro {
-    padding-top: 173px;
+    padding-top: 187px;
   }
   .envelope {
     --rise: 55px;
