@@ -175,6 +175,7 @@ const totalLabel = computed(() =>
 </script>
 <template>
   <div class="notice" role="region" aria-label="Demo disclaimer">
+    <span class="dot" aria-hidden="true"></span>
     Demo content — fictional organisation
   </div>
   <a href="#content" class="skip" @click.prevent="main.focus()"
@@ -464,6 +465,14 @@ const totalLabel = computed(() =>
   transform: none;
 }
 
+.notice {
+  font-size: clamp(12px, 1.2vw, 14px);
+  letter-spacing: 0.02em;
+  padding-block: 6px;
+}
+.notice .dot {
+  background: #b4182d;
+}
 .blossom {
   flex: none;
   overflow: visible;
@@ -475,11 +484,12 @@ const totalLabel = computed(() =>
 }
 @media (prefers-reduced-motion: no-preference) {
   .blossom g path {
+    transform-origin: 0 -12px;
     transform: scale(0.93);
     transition: transform 0.36s cubic-bezier(0.2, 1.55, 0.46, 1);
   }
   .brand:is(:hover, :focus-visible) .blossom g path {
-    transform: rotate(15deg) scale(1.12);
+    transform: rotate(9deg) scale(1.09);
   }
   .brand:active .blossom g path {
     transform: scale(0.82);

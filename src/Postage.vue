@@ -3,7 +3,7 @@ import data from "../contents.json";
 import StampMotif from "./StampMotif.vue";
 import { ref, useId } from "vue";
 const uid = useId();
-defineProps({ page: Number });
+defineProps({ page: Number, illustration: Boolean });
 const labels = [
   "two perched rhinoceros hornbills",
   "hibiscus",
@@ -16,7 +16,11 @@ const pressed = ref(false);
 </script>
 <template>
   <figure :class="{ active: pressed || hovered }">
-    <svg :key="page" viewBox="0 0 430 500" aria-hidden="true">
+    <svg
+      :key="page"
+      :viewBox="illustration ? '20 20 390 400' : '0 0 430 500'"
+      aria-hidden="true"
+    >
       <defs>
         <radialGradient :id="uid + '-bloom'" cx=".5" cy="1" r="1">
           <stop stop-color="#851635" />
@@ -130,15 +134,20 @@ const pressed = ref(false);
           :fill="['#006656', '#125048', '#193d58', '#762d42', '#15534c'][page]"
         />
         <g v-for="n in 7" :key="n">
-          <use
-            :href="'#' + uid + '-leaflet'"
+          <!-- outer group carries the static position; inner use only sways, so transforms never fight -->
+          <g
+            class="leaf"
             :transform="
               'translate(0 ' + n * 82 + ') rotate(' + (40 + n * 6) + ')'
             "
-            :color="['#103e38', '#54a66c', '#0b5246'][n % 3]"
-          />
-          <use
-            :href="'#' + uid + '-leaflet'"
+          >
+            <use
+              :href="'#' + uid + '-leaflet'"
+              :color="['#103e38', '#54a66c', '#0b5246'][n % 3]"
+            />
+          </g>
+          <g
+            class="leaf"
             :transform="
               'translate(390 ' +
               (n - 1) * 80 +
@@ -146,8 +155,12 @@ const pressed = ref(false);
               (-45 - n * 5) +
               ')'
             "
-            :color="['#268064', '#073e36', '#8bc864'][n % 3]"
-          />
+          >
+            <use
+              :href="'#' + uid + '-leaflet'"
+              :color="['#268064', '#073e36', '#8bc864'][n % 3]"
+            />
+          </g>
         </g>
         <g v-if="page === 0">
           <path
@@ -156,10 +169,17 @@ const pressed = ref(false);
             stroke="#684357"
             stroke-width="23"
           />
+          <!-- berry branch feeding the scattered fruit, so the dots grow from the foliage -->
+          <path
+            d="M362 60Q340 78 322 92M360 62Q352 96 340 118M364 58Q378 86 392 100"
+            fill="none"
+            stroke="#153f38"
+            stroke-width="4"
+          />
           <g
             v-for="(pose, index) in [
-              'translate(117 259) scale(.84)',
-              'translate(293 312) rotate(-13) scale(-.67 .67)',
+              'translate(107 256) scale(.84)',
+              'translate(301 316) rotate(-10) scale(-.67 .67)',
             ]"
             :key="pose"
             :transform="pose"
@@ -192,14 +212,18 @@ const pressed = ref(false);
               />
             </g>
           </g>
+          <!-- berries cluster at the branch tips instead of floating loose -->
           <circle
             v-for="i in 12"
             :key="'berry' + i"
-            :cx="((i * 43) % 77) + 263"
-            :cy="((i * 17) % 53) + 46"
+            :cx="((i * 43) % 47) + 302"
+            :cy="((i * 17) % 41) + 66"
             r="5"
             fill="#ff642d"
           />
+          <circle cx="322" cy="92" r="6" fill="#ff642d" />
+          <circle cx="340" cy="118" r="6" fill="#ff642d" />
+          <circle cx="392" cy="100" r="6" fill="#ff642d" />
         </g>
         <StampMotif
           :uid="uid"
@@ -216,20 +240,23 @@ const pressed = ref(false);
       </g>
     </svg>
     <svg
+      v-if="!illustration"
       :key="'ink' + page"
       class="cancel"
-      viewBox="0 0 210 110"
+      viewBox="0 0 130 130"
       stroke="currentColor"
       fill="none"
-      stroke-width="2"
+      stroke-width="2.6"
       aria-hidden="true"
     >
-      <circle cx="155" cy="55" r="48" />
-      <circle cx="155" cy="55" r="42" />
-      <path
-        v-for="i in 4"
-        :key="i"
-        :d="'M2 ' + (21 + i * 13) + 'q29-15 58 0t60 0'"
+      <circle cx="65" cy="65" r="60" stroke-width="3.4" />
+      <circle cx="65" cy="65" r="52" stroke-width="2.2" />
+      <circle
+        cx="65"
+        cy="65"
+        r="56"
+        stroke-width="1.6"
+        stroke-dasharray="2.5 4.5"
       />
       <g
         fill="currentColor"
@@ -237,19 +264,32 @@ const pressed = ref(false);
         text-anchor="middle"
         font-family="Georgia"
       >
-        <text x="155" y="51" font-size="14">RANTAU UK</text>
-        <text x="155" y="73" font-size="22">{{ data.about.founded }}</text>
+        <text
+          x="65"
+          y="58"
+          font-size="17"
+          letter-spacing="1.8"
+          textLength="86"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          RANTAU UK
+        </text>
+        <text x="65" y="94" font-size="30" font-weight="bold">
+          {{ data.about.founded }}
+        </text>
       </g>
     </svg>
     <button
       type="button"
       :aria-label="
-        'Highlight ' +
-        labels[page] +
-        ' stamp, ' +
-        data.about.name +
-        ' ' +
-        data.about.founded
+        illustration
+          ? 'Highlight ' + labels[page]
+          : 'Highlight ' +
+            labels[page] +
+            ' stamp, ' +
+            data.about.name +
+            ' ' +
+            data.about.founded
       "
       :aria-pressed="pressed"
       @pointerenter="hovered = $event.pointerType === 'mouse'"
@@ -286,12 +326,13 @@ figure > svg:first-child {
 }
 .cancel {
   position: absolute;
-  width: 60%;
-  bottom: -7%;
-  left: -31%;
+  width: 56%;
+  max-width: 200px;
+  bottom: -21%;
+  right: -13%;
   color: #843a2b;
-  transform: rotate(-17deg);
-  opacity: 0.8;
+  transform: rotate(-14deg);
+  opacity: 0.85;
 }
 .active .cancel {
   opacity: 1;
@@ -303,42 +344,76 @@ figure > svg:first-child {
 @media (prefers-reduced-motion: no-preference) {
   .head {
     transform-origin: 0 -139px;
-    transition: transform 0.4s cubic-bezier(0.3, 0.8, 0.35, 1);
+    transition: transform 0.55s cubic-bezier(0.34, 1.3, 0.4, 1);
   }
   .active .head {
-    transform: rotate(6deg);
+    transform: rotate(-6deg) translateY(-3px);
   }
   .active .younger .head {
-    transform: rotate(-8deg);
+    transform: rotate(5deg) translateY(-2px);
     transition-delay: 0.09s;
   }
-  .eye {
+  .head .eye {
     transform-origin: 9px -177px;
+    animation: blink 5.6s 1.7s infinite;
   }
-  .active .eye {
-    animation: blink 0.23s 0.12s;
+  .younger .head .eye {
+    animation-delay: 3.3s;
   }
-  .active .younger .eye {
-    animation-delay: 0.36s;
+  .active .head .eye {
+    animation:
+      curious-blink 0.22s 0.1s,
+      blink 5.6s 2s infinite;
   }
-  @keyframes blink {
+  .active .younger .head .eye {
+    animation-delay: 0.34s, 3.6s;
+  }
+  @keyframes curious-blink {
     45%,
     55% {
-      transform: scaleY(0.09);
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes blink {
+    0%,
+    4%,
+    100% {
+      transform: scaleY(1);
+    }
+    2% {
+      transform: scaleY(0.08);
+    }
+  }
+  /* gentle foliage sway on the inner use, 2-3 degrees, around the leaf stem;
+     the outer .leaf group keeps position, so leaves never jump or vanish */
+  .leaf use {
+    transform-origin: 0 0;
+    animation: sway 4.2s ease-in-out infinite;
+  }
+  .leaf:nth-child(odd) use {
+    animation-delay: 1.4s;
+  }
+  @keyframes sway {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(2.6deg);
     }
   }
   .cancel {
-    transform-origin: 74% 50%;
+    transform-origin: 50% 50%;
     animation: press 0.3s 0.19s backwards;
   }
   @keyframes press {
     65% {
-      transform: rotate(-17deg) scale(0.97);
+      transform: rotate(-14deg) scale(0.97);
       opacity: 1;
-      stroke-width: 3px;
+      stroke-width: 3.6px;
     }
     from {
-      transform: rotate(-21deg) scale(1.28);
+      transform: rotate(-18deg) scale(1.04);
       opacity: 0.1;
     }
   }

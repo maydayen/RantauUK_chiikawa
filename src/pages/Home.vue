@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, nextTick, onMounted, onUnmounted } from "vue";
+import PostcardDeck from "../PostcardDeck.vue";
 import Letter from "../Letter.vue";
 import data from "../../contents.json";
 import BatikEdges from "../BatikEdges.vue";
@@ -7,7 +8,6 @@ import Postage from "../Postage.vue";
 
 const a = data.about;
 const [opening, closing] = a.tagline.split(", ");
-const titles = [a.full_name_malay, a.name, "Key facts", "Regional chapters"];
 const opened = ref(false);
 const paper = ref();
 function reveal() {
@@ -19,7 +19,7 @@ function checkScroll() {
 }
 function readLetter() {
   reveal();
-  paper.value.focus({ preventScroll: true });
+  nextTick(() => paper.value.focus({ preventScroll: true }));
   paper.value.scrollIntoView({ block: "start" });
 }
 onMounted(() => {
@@ -33,8 +33,32 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
     <div class="backdrop"><BatikEdges /></div>
     <div class="intro">
       <div class="stack">
-        <div class="envelope" aria-hidden="true"><div class="flap"></div></div>
+        <div class="envelope" aria-hidden="true">
+          <div class="flap"></div>
+        </div>
         <div class="card">
+          <div class="seal" aria-hidden="true">
+            <svg viewBox="-53 -53 106 106">
+              <defs>
+                <radialGradient id="sealShade" cx=".35" cy=".3" r="1">
+                  <stop stop-color="#ffffff38" />
+                  <stop offset=".55" stop-color="#ffffff00" />
+                  <stop offset="1" stop-color="#00000055" />
+                </radialGradient>
+              </defs>
+              <circle r="46" fill="#a02318" />
+              <circle r="46" fill="url(#sealShade)" />
+              <g
+                v-for="n in 5"
+                :key="n"
+                :transform="'rotate(' + n * 72 + ')'"
+                fill="#e9dcc0"
+              >
+                <path d="M0 0C-24-14-11-34 0-29C13-34 23-13 0 0" />
+              </g>
+              <circle r="9" fill="#e9dcc0" />
+            </svg>
+          </div>
           <div class="message">
             <small>{{ a.full_name }}</small>
             <h1>
@@ -65,42 +89,19 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
       :class="{ opened }"
       :inert="!opened"
     >
-      <div class="sheet-paper">
-        <div v-for="(title, i) in titles" :key="title" class="part">
-          <Postage class="illustration" :page="i + 1" />
-          <div class="copy">
-            <h2>{{ title }}</h2>
-            <p v-if="i === 0">{{ a.name_meaning }}</p>
-            <template v-else-if="i === 1"
-              ><p>{{ a.description }}</p>
-              <strong>{{ a.founded }} · {{ a.based_in }}</strong></template
-            >
-            <dl v-else-if="i === 2">
-              <div v-for="fact in a.key_facts" :key="fact.label">
-                <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
-              </div>
-            </dl>
-            <ul v-else>
-              <li v-for="chapter in a.chapters" :key="chapter">
-                {{ chapter }}
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      <PostcardDeck />
     </div>
   </div>
 </template>
 <style scoped>
-#letters:not(.opened) .sheet-paper {
+#letters:not(.opened) {
   visibility: hidden;
 }
 .desk {
   position: relative;
   isolation: isolate;
 
-  margin-top: -120px;
+  margin-top: -128px;
 }
 .backdrop {
   position: sticky;
@@ -114,13 +115,13 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding: clamp(198px, 25vh, 260px) 0 9vh;
+  padding: clamp(206px, 25vh, 268px) 0 9vh;
 }
 #letters {
   width: min(79%, 1080px);
   margin: auto;
   display: grid;
-  gap: clamp(46px, 9vh, 100px);
+  grid-template-columns: minmax(0, 1fr);
   padding: 36px 0 10vh;
 }
 .backdrop {
@@ -145,8 +146,24 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   inset: 0 1% -5%;
   z-index: -3;
   background: url(/paper.svg), linear-gradient(160deg, #dcad71, #c89051);
-  box-shadow: 0 9px 16px #49291535;
+  box-shadow:
+    0 1px 0 #ffe7b866,
+    inset 0 14px 22px -14px #7c4a1d66,
+    inset 0 -20px 30px -18px #5e34105c,
+    0 9px 16px #49291535,
+    0 26px 44px -18px #3d22103d;
   border-radius: 5px;
+}
+/* side pocket creases + a shadow line where the flap tip meets the body */
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(24deg, #7c4a1d26 3%, #0000 18%),
+    linear-gradient(-24deg, #7c4a1d26 3%, #0000 18%),
+    linear-gradient(180deg, #6b3d16 3%, #a9713b40 9%, #0000 22%);
 }
 .envelope::after {
   content: "";
@@ -170,6 +187,7 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   transform-origin: center bottom;
   clip-path: polygon(0 100%, 49% 0, 51% 0, 100% 100%);
   background: url(/paper.svg), #ac723d;
+  box-shadow: inset 0 6px 10px -6px #5e341066;
 }
 .flap::before,
 .flap::after {
@@ -178,6 +196,9 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   inset: 4px 14px 0;
   clip-path: inherit;
   background: url(/paper.svg), #f3d29d;
+}
+.flap::before {
+  box-shadow: inset 0 -3px 7px -3px #8a55223d;
 }
 .flap::after {
   inset: 13px 45px 0;
@@ -202,6 +223,21 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
     );
 }
 
+.seal {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -58%;
+  width: clamp(44px, 4.6vw, 64px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 4px #4a240e55);
+  z-index: 3;
+}
+.seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 .envelope {
   perspective: 950px;
 }
@@ -246,11 +282,45 @@ onUnmounted(() => window.removeEventListener("scroll", checkScroll));
   outline: 1px solid #ad82564a;
   outline-offset: -12px;
 }
+.print {
+  --ink-size: clamp(88px, 8vw, 112px);
+}
+.print :deep(.cancel) {
+  width: var(--ink-size);
+  bottom: calc(5% - var(--ink-size) - 7px);
+  right: 5%;
+  color: #772e20;
+  opacity: 1;
+}
+.print :deep(.cancel circle:first-child) {
+  fill: #fff9e9;
+}
 @media (min-width: 801px) {
-  .print :deep(.cancel) {
-    width: 49%;
-    left: -18%;
-    bottom: -9%;
+  .print {
+    margin-bottom: 32px;
+  }
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .links a,
+  .links .btn span {
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+  .links .btn:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 10px #75211130;
+  }
+  .links .btn:is(:hover, :focus-visible) span {
+    transform: translateX(3px);
+  }
+  .links a:active {
+    transform: translateY(1px);
   }
 }
 .message {
@@ -294,97 +364,9 @@ p {
 #letters {
   outline: none;
 }
-.sheet-paper {
-  border: 10px solid transparent;
-  background:
-    url(/paper.svg) padding-box,
-    linear-gradient(#fff9e9, #fff9e9) padding-box,
-    repeating-linear-gradient(
-        120deg,
-        #ae3f2d 0 14px,
-        #fff2d6 14px 34px,
-        #244e65 34px 48px,
-        #fff2d6 48px 68px
-      )
-      border-box;
-  box-shadow: 0 12px 32px #53371b33;
-  padding: 0 6%;
-  border-radius: 5px;
-}
-.part {
-  display: grid;
-  grid-template-columns: 34% 66%;
-  align-items: center;
-  padding: clamp(34px, 4vw, 56px) 0;
-}
-.part + .part {
-  border-top: 1px dashed #96643c80;
-}
-.illustration {
-  width: 72%;
-  max-width: 205px;
-  transform: rotate(-5deg);
-  margin-right: 12%;
-}
-.part:nth-child(even) .illustration {
-  transform: rotate(4deg);
-}
-.copy {
-  border-left: 1px solid #96643c70;
-  padding-left: 8%;
-  min-width: 0;
-}
-h2 {
-  font: normal clamp(30px, 3vw, 44px)/1.08 Georgia;
-  letter-spacing: -0.04em;
-  color: #95341f;
-  margin: 0 0 16px;
-  text-wrap: balance;
-}
-@media (max-width: 700px) {
-  .part {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .illustration {
-    width: 112px;
-    margin: 0;
-  }
-  .copy {
-    border: none;
-    padding: 0;
-    width: 100%;
-  }
-  h2 {
-    font-size: 27px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .opened .sheet-paper {
-    animation: unfold 0.36s ease-out;
-  }
-  @keyframes unfold {
-    from {
-      transform: translateY(14px);
-    }
-  }
-}
-dl div,
-li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid #92694a44;
-}
-dd {
-  font: 26px Georgia;
-  color: #ac3326;
-}
 @media (max-width: 800px) {
   .intro {
-    padding: 172px 0 80px;
+    padding: 180px 0 80px;
   }
   .stack,
   #letters {
@@ -392,6 +374,9 @@ dd {
   }
   .envelope {
     --rise: 48px;
+  }
+  .seal {
+    width: 40px;
   }
   .card {
     grid-template-columns: 100%;
@@ -404,13 +389,14 @@ dd {
   .print {
     grid-row: 3;
     width: clamp(130px, 36vw, 205px);
-    margin: 15px auto 9px;
+    margin: 15px auto 90px;
+    --ink-size: 80px;
   }
   h1 {
     font-size: clamp(34px, 9vw, 57px);
   }
   .links {
-    margin-top: 16px;
+    margin-top: 6px;
   }
   .links a {
     font-size: 14px;
@@ -418,13 +404,16 @@ dd {
 }
 @media (max-width: 510px) {
   .desk {
-    margin-top: -105px;
+    margin-top: -114px;
   }
   .intro {
-    padding-top: 149px;
+    padding-top: 157px;
   }
   .envelope {
     --rise: 43px;
+  }
+  .seal {
+    width: 36px;
   }
   .card {
     padding: 26px 6% 15px;
@@ -434,10 +423,10 @@ dd {
     letter-spacing: 0.08em;
   }
   p {
-    font-size: 15px;
+    font-size: 16px;
   }
   .links {
-    gap: 12px;
+    gap: 4px;
   }
   .links .btn {
     padding: 11px 14px;
@@ -449,6 +438,15 @@ dd {
 @media (prefers-reduced-motion: no-preference) {
   .flap {
     animation: unseal 0.58s cubic-bezier(0.22, 0.75, 0.28, 1) both;
+  }
+  .seal {
+    animation: seal 0.4s 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  @keyframes seal {
+    from {
+      transform: scale(1.6);
+      opacity: 0;
+    }
   }
   .stack::before,
   .stack::after {
@@ -478,7 +476,7 @@ dd {
 }
 @media (max-height: 740px) and (min-width: 801px) {
   .intro {
-    padding-top: 165px;
+    padding-top: 173px;
   }
   .envelope {
     --rise: 55px;
@@ -493,10 +491,13 @@ dd {
 }
 @media (max-width: 360px) {
   .intro {
-    padding-top: 135px;
+    padding-top: 143px;
   }
   .envelope {
     --rise: 33px;
+  }
+  .seal {
+    width: 30px;
   }
 }
 </style>
