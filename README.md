@@ -8,7 +8,7 @@
 
 | Resource | Link |
 | --- | --- |
-| **Deployed Website** | `<!-- Paste your deployed URL here -->` |
+| **Deployed Website** |[Explore our website](https://rantau-uk-iota.vercel.app/) |
 | **Android APK** | [Download app-debug.apk](https://github.com/maydayen/RantauUK_chiikawa/raw/main/app-debug.apk) |
 
 > **Demo content — fictional organisation**
